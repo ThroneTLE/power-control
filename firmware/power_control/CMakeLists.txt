@@ -58,6 +58,11 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     app/lib/filter/feedback_filter.c
     app/lib/pid/pid_controller.c
     app/lib/rls/rls_estimator.c
+    app/ui/ui_theme.c
+    app/ui/ui_fault_text.c
+    app/ui/ui_numpad.c
+    app/ui/ui_confirm.c
+    app/ui/ui_screen_main.c
 )
 
 # Add include paths
@@ -72,6 +77,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     app/lib/filter
     app/lib/pid
     app/lib/rls
+    app/ui
 )
 
 # Add project symbols (macros)

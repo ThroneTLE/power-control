@@ -88,6 +88,24 @@ int main(void)
   /* USER CODE BEGIN Init */
   SDRAM_MPU_Config();
 
+  /* Enable both caches, after the MPU regions are final so no line can be
+   * cached under the wrong attributes. Code runs from Flash at 275 MHz with 3
+   * wait states, so LVGL's render loop stalls on almost every fetch without the
+   * I-cache; it needs no maintenance because code is read-only.
+   *
+   * The D-cache is safe here and it is not redundant. Every glyph LVGL draws is
+   * a bitmap read from .rodata in Flash, which is a data access paying the same
+   * wait states, so caching it is what makes text rendering cheap. Nothing
+   * needs explicit maintenance:
+   *   - both framebuffers live in SDRAM, which SDRAM_MPU_Config() marks
+   *     non-cacheable, so LTDC scan-out and DMA2D always see committed writes;
+   *   - the LVGL heap and all task stacks live in DTCM, which is tightly
+   *     coupled and never cached;
+   *   - LVGL's DMA2D draw unit cleans and invalidates around every transfer
+   *     regardless (lv_draw_dma2d_clean_cache / _invalidate_cache). */
+  SCB_EnableICache();
+  SCB_EnableDCache();
+
   /* USER CODE END Init */
 
   /* Configure the system clock */

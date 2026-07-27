@@ -54,6 +54,7 @@ void control_task_entry(void *argument)
   float feedback_kv = 0.0f;
   float dac_volts = 0.0f;
   uint16_t dac_raw = 0U;
+  bool loop_was_enabled = false;
 
   (void)argument;
 
@@ -73,12 +74,24 @@ void control_task_entry(void *argument)
     fault_flags |= CONTROL_FAULT_AD5593R_INIT;
   }
 
-  control_set_loop_enabled(fault_flags == CONTROL_FAULT_NONE);
+  /* Start in standby: the output stays off until the operator confirms it on
+   * the panel, so a reset never re-energises the load on its own. */
+  control_set_loop_enabled(false);
   control_update_snapshot(feedback_kv, dac_volts, fault_flags);
 
   for (;;)
   {
-    if (fault_flags == CONTROL_FAULT_NONE && control_get_loop_enabled())
+    const bool loop_enabled = (fault_flags == CONTROL_FAULT_NONE) && control_get_loop_enabled();
+
+    /* Restart the ramp from the present measurement whenever the output is
+     * re-enabled, so leaving standby does not step the DAC with stale state. */
+    if (loop_enabled && !loop_was_enabled)
+    {
+      pid_controller_reset(&pid, 0.0f, feedback_kv, feedback_kv);
+    }
+    loop_was_enabled = loop_enabled;
+
+    if (loop_enabled)
     {
       const float reference_kv =
           control_task_clamp(control_get_reference_kv(), CONTROL_REFERENCE_MIN_KV, CONTROL_REFERENCE_MAX_KV);
@@ -110,6 +123,15 @@ void control_task_entry(void *argument)
       if (ad5593r.address_7bit != 0U)
       {
         (void)ad5593r_write_dac(&ad5593r, CONTROL_DAC_CHANNEL, 0U);
+
+        /* Keep measuring in standby so the panel shows the output bleeding down
+         * instead of freezing at the last controlled value. Transfer errors are
+         * not latched here: they would lock out the operator over a reading that
+         * has no effect on the output while it is off. */
+        if (control_task_read_feedback(&ad5593r, &raw_feedback_kv))
+        {
+          feedback_kv = feedback_filter_update(&feedback_filter, raw_feedback_kv);
+        }
       }
     }
 

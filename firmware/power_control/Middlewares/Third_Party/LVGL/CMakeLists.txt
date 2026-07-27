@@ -19,7 +19,8 @@ file(GLOB_RECURSE LVGL_CORE_SOURCES CONFIGURE_DEPENDS
     ${LVGL_ROOT}/src/lv_*.c
 )
 
-list(FILTER LVGL_CORE_SOURCES EXCLUDE REGEX ".*/src/draw/dma2d/.*")
+# src/draw/dma2d is intentionally NOT filtered: LV_USE_DRAW_DMA2D is enabled so
+# fills and blits run on the DMA2D peripheral instead of the CPU.
 list(FILTER LVGL_CORE_SOURCES EXCLUDE REGEX ".*/src/draw/nema_gfx/.*")
 list(FILTER LVGL_CORE_SOURCES EXCLUDE REGEX ".*/src/draw/nxp/.*")
 list(FILTER LVGL_CORE_SOURCES EXCLUDE REGEX ".*/src/draw/opengles/.*")
@@ -42,10 +43,23 @@ list(FILTER LVGL_CORE_SOURCES EXCLUDE REGEX ".*/src/widgets/lottie/.*")
 
 add_library(lvgl STATIC ${LVGL_CORE_SOURCES})
 
+# LVGL renders in software, so a Debug build at -O0 is roughly 3-4x slower than
+# optimised code and cannot keep up with 800x480 scroll animations. LVGL itself
+# is vendored and not something we step through, so always build it optimised
+# even in Debug; application code keeps the Debug flags from the toolchain file.
+target_compile_options(lvgl PRIVATE
+    $<$<CONFIG:Debug>:-O2 -g1>
+)
+
 target_include_directories(lvgl PUBLIC
     ${LVGL_ROOT}
     ${LVGL_ROOT}/src
 )
+
+# The DMA2D draw unit includes stm32h7xx_hal.h (LV_DRAW_DMA2D_HAL_INCLUDE), so
+# LVGL needs the HAL and CMSIS headers. Link only the interface: stm32cubemx is
+# an INTERFACE target, so this pulls in include paths and defines, not objects.
+target_link_libraries(lvgl PRIVATE stm32cubemx)
 
 target_compile_definitions(lvgl PUBLIC
     LV_CONF_INCLUDE_SIMPLE

@@ -5,6 +5,16 @@
 #define TOUCH_I2C_ACK_TIMEOUT   250U
 #define TOUCH_I2C_DELAY_CYCLES  80U
 
+/* The GT911 accepts up to 400 kHz. 300 kHz keeps margin for the edge quality of
+ * a bit-banged bus while cutting the time this blocking driver steals from the
+ * LCD task: the read runs inside LVGL's input timer, so every microsecond spent
+ * toggling pins is a microsecond not spent rendering. */
+#define TOUCH_I2C_TARGET_HZ     300000U
+
+static uint32_t touch_i2c_half_bit_cycles = 0U;
+static bool touch_i2c_use_cycle_counter = false;
+
+static void touch_i2c_delay_init(void);
 static void touch_i2c_delay(void);
 static void touch_i2c_start(void);
 static void touch_i2c_stop(void);
@@ -21,6 +31,7 @@ static GPIO_PinState touch_sda_read(void);
 
 void touch_i2c_init(void)
 {
+  touch_i2c_delay_init();
   touch_i2c_config_gpio();
   touch_sda_write(GPIO_PIN_SET);
   touch_scl_write(GPIO_PIN_SET);
@@ -82,8 +93,34 @@ bool touch_i2c_read(uint8_t address, uint16_t reg, uint8_t *data, size_t length)
   return true;
 }
 
+/* Enable the DWT cycle counter so the bit delay is a real time, not a loop count.
+ * A `volatile` loop lands anywhere between 4 and 15 cycles per iteration
+ * depending on the optimisation level, so the same constant produced wildly
+ * different bus speeds between Debug and Release builds. */
+static void touch_i2c_delay_init(void)
+{
+  touch_i2c_half_bit_cycles = (HAL_RCC_GetHCLKFreq() / TOUCH_I2C_TARGET_HZ) / 2U;
+
+  CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+  DWT->CYCCNT = 0U;
+  DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+
+  /* Confirm the counter actually advances. On some parts it stays disabled
+   * unless a debugger is attached, in which case fall back to the loop. */
+  touch_i2c_use_cycle_counter = (DWT->CYCCNT != 0U) && (touch_i2c_half_bit_cycles != 0U);
+}
+
 static void touch_i2c_delay(void)
 {
+  if (touch_i2c_use_cycle_counter)
+  {
+    const uint32_t start = DWT->CYCCNT;
+    while ((DWT->CYCCNT - start) < touch_i2c_half_bit_cycles)
+    {
+    }
+    return;
+  }
+
   for (volatile uint32_t i = 0; i < TOUCH_I2C_DELAY_CYCLES; ++i)
   {
     __NOP();
