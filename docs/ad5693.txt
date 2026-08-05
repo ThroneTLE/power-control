@@ -1,0 +1,1612 @@
+Data Sheet AD5693R/AD5692R/AD5691R/AD5693
+
+Tiny 16-/14-/12-Bit I2C nanoDAC+, with ±2 LSB INL (16-Bit) and 2 ppm/°C
+
+Reference
+
+FEATURES
+
+GENERAL DESCRIPTION
+
+ Ultrasmall package: 2 mm × 2 mm, 8-lead LFCSP  High relative accuracy (INL): ±2 LSB maximum at 16 bits  AD5693R/AD5692R/AD5691R
+ Low drift, 2.5 V reference: 2 ppm/°C typical  Selectable span output: 2.5 V or 5 V  AD5693  External reference only  Selectable span output: VREF or 2 × VREF  Total unadjusted error (TUE): ±0.06% of FSR maximum  Offset error: ±1.5 mV maximum  Gain error: ±0.05 % of FSR maximum  Low glitch: 0.1 nV-sec  High drive capability: 20 mA  Low power: 1.2 mW at 3.3 V  1.8 V VLOGIC compatible  Wide operating temperature range: -40°C to +105°C
+APPLICATIONS
+ Process controls  Data acquisition systems  Digital gain and offset adjustment  Programmable voltage sources  Optical modules
+
+The AD5693R/AD5692R/AD5691R/AD5693, members of the nanoDAC+® family, are low power, single-channel, 16-/14-/12bit buffered voltage output DACs. The devices, except the AD5693, include an enabled by default internal 2.5 V reference, offering 2 ppm/°C drift. The output span can be programmed to be 0 V to VREF or 0 V to 2 × VREF. All devices operate from a single 2.7 V to 5.5 V supply and are guaranteed monotonic by design. The devices are available in a 2.00 mm × 2.00 mm, 8-lead LFCSP or a 10-lead MSOP.
+
+The internal power-on reset circuit ensures that the DAC register is written to zero scale at power-up while the internal output buffer is configured in normal mode. The AD5693R/AD5692R/AD5691R/ AD5693 contain a power-down mode that reduces the current consumption of the device to 2 µA (maximum) at 5 V and provides software selectable output loads.
+
+The AD5693R/AD5692R/AD5691R/AD5693 use an I2C interface. Some device options also include an asynchronous RESET pin and a VLOGIC pin, allowing 1.8 V compatibility.
+
+Table 1. Related Devices
+
+Interface
+
+Reference
+
+SPI
+
+Internal
+
+External
+
+I2C
+
+Internal
+
+External
+
+16-Bit
+AD5683R AD5683 AD5693R AD5693
+
+14-Bit AD5682R
+AD5692R
+
+12-Bit AD5681R
+AD5691R
+
+PRODUCT HIGHLIGHTS
+
+1. High relative accuracy (INL): ±2 LSB maximum (AD5693R/ AD5693, 16-bit).
+2. Low drift, 2.5 V on-chip reference: 2 ppm/°C typical and 5 ppm/°C maximum temperature coefficient.
+3. 2 mm × 2 mm, 8-lead LFCSP and 10-lead MSOP.
+
+Analog Devices is in the process of updating documentation to provide terminology and language that is culturally appropriate. This is a process with a wide scope and will be phased in as quickly as possible. Thank you for your patience.
+
+Rev. E DOCUMENT FEEDBACK TECHNICAL SUPPORT
+
+Information furnished by Analog Devices is believed to be accurate and reliable "as is". However, no responsibility is assumed by Analog Devices for its use, nor for any infringements of patents or other rights of third parties that may result from its use. Specifications subject to change without notice. No license is granted by implication or otherwise under any patent or patent rights of Analog Devices. Trademarks and registered trademarks are the property of their respective owners.
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+TABLE OF CONTENTS
+Features................................................................ 1 Applications........................................................... 1 General Description...............................................1 Product Highlights................................................. 1 Functional Block Diagram......................................3 Specifications........................................................ 4
+AC Characteristics..............................................6 Timing Characteristics........................................6 Absolute Maximum Ratings...................................8 Thermal Resistance........................................... 8 ESD Caution.......................................................8 Pin Configurations and Function Descriptions.......9 Typical Performance Characteristics................... 11 Terminology......................................................... 17 Theory of Operation.............................................19 Digital-to-Analog Converter.............................. 19 Transfer Function............................................. 19
+
+DAC Architecture..............................................19 Serial Interface.................................................... 21
+I2C Serial Data Interface.................................. 21 I2C Address...................................................... 21 Write Operation................................................ 21 Read Operation................................................ 23 Hardware RESET.............................................24 Thermal Hysteresis.......................................... 24 Power-Up Sequence........................................ 24 Recommended Regulator................................ 24 Layout Guidelines.............................................24 Outline Dimensions............................................. 26 Ordering Guide.................................................26 Resolution (Bits), Pinout, and Performance
+Options........................................................... 26 Evaluation Boards............................................ 26
+
+REVISION HISTORY
+2/2024--Rev. D to Rev. E Changes to Product Highlights Section........................................................................................................... 1 Moved Figure 1 and Figure 2...........................................................................................................................3 Changes to Read Operation Section and Figure 49...................................................................................... 23 Updated Outline Dimensions......................................................................................................................... 26 Added Resolution (Bits), Pinout, and Performance Options.......................................................................... 26 Changes to Evaluation Boards...................................................................................................................... 26
+
+analog.com
+
+Rev. E | 2 of 27
+
+Data Sheet
+FUNCTIONAL BLOCK DIAGRAM
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+Figure 1. MSOP
+
+Figure 2. LFCSP
+
+analog.com
+
+Rev. E | 3 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+SPECIFICATIONS
+
+VDD = 2.7 V to 5.5 V, RL = 2 k to GND, CL = 200 pF to GND, VREF = 2.5 V to VDD - 0.2 V, VLOGIC = 1.62 V to 5.5 V, -40°C < TA < +105°C, unless otherwise noted.
+
+Table 2. Parameter STATIC PERFORMANCE1
+AD5693R Resolution Relative Accuracy (INL) A Grade B Grade
+Differential Nonlinearity AD5692R
+Resolution Relative Accuracy Differential Nonlinearity AD5691R Resolution Relative Accuracy
+A Grade B Grade Differential Nonlinearity AD5693 Resolution Relative Accuracy (INL)
+Differential Nonlinearity Zero Code Error Offset Error Full-Scale Error Gain Error Total Unadjusted Error
+Zero Code Error Drift Offset Error Drift Gain Temperature Coefficient DC Power Supply Rejection Ratio OUTPUT CHARACTERISTICS Output Voltage Range
+Capacitive Load Stability
+Resistive Load Load Regulation
+Short-Circuit Current Load Impedance at Rails2
+
+Min
+
+Typ
+
+Max
+
+Unit
+
+Test Conditions/Comments
+
+16
+
+Bits
+
+±8
+
+LSB
+
+±2
+
+LSB
+
+Gain = 2
+
+±3
+
+LSB
+
+Gain = 1
+
+±1
+
+LSB
+
+Guaranteed monotonic by design
+
+14
+
+Bits
+
+±4
+
+LSB
+
+±1
+
+LSB
+
+Guaranteed monotonic by design
+
+12
+
+Bits
+
+±2
+
+LSB
+
+±1
+
+LSB
+
+±1
+
+LSB
+
+Guaranteed monotonic by design
+
+16
+
+Bits
+
+±2
+
+LSB
+
+Gain = 2
+
+±3
+
+LSB
+
+Gain = 1
+
+±1
+
+LSB
+
+Guaranteed monotonic by design
+
+1.25
+
+mV
+
+All 0s loaded to DAC register
+
+±1.5
+
+mV
+
+±0.075
+
+% of FSR All 1s loaded to DAC register
+
+±0.05
+
+% of FSR
+
+±0.16
+
+% of FSR Internal reference, gain = 1
+
+±0.14
+
+% of FSR Internal reference, gain = 2
+
+±0.075
+
+% of FSR External reference, gain = 1
+
+±0.06
+
+% of FSR External reference, gain = 2
+
+±1
+
+µV/°C
+
+±1
+
+µV/°C
+
+±1
+
+ppm/°C
+
+0.2
+
+mV/V
+
+DAC code = midscale, VDD = 5 V ±10%
+
+0
+
+VREF
+
+V
+
+Gain = 0
+
+0
+
+2 × VREF V
+
+Gain = 1
+
+2
+
+nF
+
+RL = 
+
+10
+
+nF
+
+RL = 2 k
+
+1
+
+k
+
+CL = 0 µF
+
+10
+
+µV/mA
+
+VDD = 5 V, DAC code = midscale, -30 mA  IOUT  +30 mA
+
+10
+
+µV/mA
+
+VDD = 3 V, DAC code = midscale, -20 mA  IOUT  +20 mA
+
+20
+
+50
+
+mA
+
+20
+
+
+
+analog.com
+
+Rev. E | 4 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+SPECIFICATIONS
+
+Table 2. (Continued) Parameter REFERENCE OUTPUT
+Output Voltage Voltage Reference TC3
+A Grade B Grade Output Impedance Output Voltage Noise Output Voltage Noise Density Capacitive Load Stability Load Regulation Sourcing Load Regulation Sinking Output Current Load Capability Line Regulation Thermal Hysteresis
+REFERENCE INPUT Reference Current
+Reference Input Range4 Reference Input Impedance
+LOGIC INPUTS IIN, Input Current
+VIL, Input Low Voltage4 VIH, Input High Voltage4 CIN, Pin Capacitance LOGIC OUTPUTS (SDA)4 Output Low Voltage, VOL Output High Voltage, VOH Pin Capacitance POWER REQUIREMENTS VLOGIC5 ILOGIC5 VDD
+IDD6 Normal Mode7
+Power-Down Modes8
+
+Min
+
+Typ
+
+2.4975
+5 2 0.05 16.5 240 5 50 30 ±5 80 125 25
+
+35 57
+
+120 60
+
+0.7 × VDD 2
+VDD - 0.4 4
+1.62 0.25
+2.7 VREF + 1.5
+350 110
+
+Max
+
+Unit
+
+2.5025
+20 5
+
+V
+ppm/°C ppm/°C  µV p-p nV/Hz µF µV/mA µV/mA mA µV/V ppm ppm
+
+µA
+
+µA
+
+VDD
+
+V
+
+k
+
+k
+
+±1
+
+µA
+
+±3
+
+µA
+
+0.3 × VDD V V
+
+pF
+
+0.4
+
+V
+
+V
+
+pF
+
+5.5
+
+V
+
+3
+
+µA
+
+5.5
+
+V
+
+5.5
+
+V
+
+500
+
+µA
+
+180
+
+µA
+
+2
+
+µA
+
+Test Conditions/Comments
+At ambient temperature See the Terminology section
+0.1 Hz to 10 Hz At ambient temperature, f = 10 kHz, CL = 10 nF RL = 2 k At ambient temperature, VDD  3 V At ambient temperature VDD  3 V At ambient temperature First cycle Additional cycles
+VREF = VDD = VLOGIC = 5.5 V, gain = 1 VREF = VDD = VLOGIC = 5.5 V, gain = 2
+Gain = 1 Gain = 2
+Per pin SDA and SCL pins
+ISINK = 200 A ISOURCE = 200 A
+VIH = VLOGIC or VIL = GND Gain = 1 Gain = 2 VIH = VDD, VIL = GND Internal reference enabled Internal reference disabled
+
+1 Linearity calculated using a reduced code range: AD5693R/AD5693 (Code 512 to Code 65,535); AD5692R (Code 128 to Code 16,384); AD5691R (Code 32 to Code 4096). Output unloaded.
+2 When drawing a load current at either rail, the output voltage headroom, with respect to that rail, is limited by the 20  typical channel resistance of the output devices; for example, when sinking 1 mA, the minimum output voltage with 20 , 1 mA generates 20 mV. See Figure 36 for more details.
+3 Voltage reference temperature coefficient is calculated as per the box method. See the Terminology section for more information. 4 Substitute VLOGIC for VDD if the device includes a VLOGIC pin. 5 The VLOGIC pin is not available on all models.
+
+analog.com
+
+Rev. E | 5 of 27
+
+Data Sheet
+SPECIFICATIONS
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+6 If the VLOGIC pin is not available, IDD = IDD + ILOGIC. 7 Interface inactive. DAC active. DAC output unloaded.
+8 DAC powered down.
+
+AC CHARACTERISTICS VDD = 2.7 V to 5.5 V, RL = 2 k to GND, CL = 200 pF to GND, VREF = 2.5 V to VDD - 0.2 V, VLOGIC = 1.62 V to 5.5 V, -40°C < TA < +105°C, typical at 25°C, unless otherwise noted.
+
+Table 3.
+Parameter
+Output Voltage Settling Time1, 2 Slew Rate Digital-to-Analog Glitch Impulse1 Digital Feedthrough1 Total Harmonic Distortion1 Output Noise Spectral Density1 Output Noise SNR SFDR SINAD
+
+Typ Max Unit
+
+5
+
+7
+
+0.7
+
+0.1
+
+0.1
+
+-80
+
+300
+
+6
+
+90
+
+83
+
+80
+
+µs V/µs nV-s nV-s dB nV/Hz µV p-p dB dB dB
+
+Conditions/Comments Gain = 1
+±1 LSB change around major carry, gain = 2
+At ambient temperature, BW = 20 kHz, VDD = 5 V, fOUT = 1 kHz DAC code = midscale, 10 kHz 0.1 Hz to 10 Hz; internal reference At ambient temperature, bandwidth (BW) = 20 kHz, VDD =5 V, fOUT = 1 kHz At ambient temperature, BW = 20 kHz, VDD =5 V, fOUT = 1 kHz At ambient temperature, BW = 20 kHz, VDD =5 V, fOUT = 1 kHz
+
+1 See the Terminology section. 2 For the AD5693R/AD5693, to ±2 LSB. For the AD5692R, to ±1 LSB. For the AD5691R, to ±0.5 LSB
+
+TIMING CHARACTERISTICS VDD = 2.7 V to 5.5 V, VLOGIC = 1.62 V to 5.5 V, -40°C < TA < +105°C, unless otherwise noted.
+
+Table 4.
+Parameter1
+fSCL2 t1 t2 t3 t43 t5 t6 t7 t8 t9 t104
+t11 t124 tSP5 t13 t14 t15 t16 tREF_POWER_UP6 tSHUTDOWN7
+
+Min
+
+Typ
+
+Max
+
+400
+
+0.6
+
+1.3
+
+100
+
+0
+
+0.9
+
+0.6
+
+0.6
+
+1.3
+
+0.6
+
+20
+
+300
+
+20 × (VDD/5.5 V)
+
+300
+
+20
+
+300
+
+20 × (VDD/5.5 V)
+
+300
+
+0
+
+50
+
+400
+
+400
+
+20
+
+75
+
+600
+
+6
+
+Unit
+
+Description
+
+kHz
+
+Serial clock frequency
+
+µs
+
+SCL high time, tHIGH
+
+µs
+
+SCL low time, tLOW
+
+ns
+
+Data setup time, tSU; DAT
+
+µs
+
+Data hold time, tHD; DAT
+
+µs
+
+Setup time for a repeated start condition, tSU; STA
+
+µs
+
+Hold time (repeated) start condition, tHD; STA
+
+µs
+
+Bus free time between a stop and a start condition, tBUF
+
+µs
+
+Setup time for a stop condition, tSU; STO
+
+ns
+
+Rise time of SDA signal, tr
+
+ns
+
+Fall time of SDA signal, tf
+
+ns
+
+Rise time of SCL signal, tr
+
+ns
+
+Fall time of SCL signal, tf
+
+ns
+
+Pulse width of suppressed spike (not shown in Figure 3)
+
+ns
+
+LDAC falling edge to SCL falling edge
+
+ns
+
+LDAC pulse width (synchronous mode)
+
+ns
+
+LDAC pulse width (asynchronous mode)
+
+ns
+
+RESET pulse width
+
+µs
+
+Reference power-up (not shown in Figure 3)
+
+µs
+
+Exit shutdown (not shown in Figure 3)
+
+analog.com
+
+Rev. E | 6 of 27
+
+Data Sheet
+SPECIFICATIONS
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+1 Maximum bus capacitance is limited to 400 pF. All input signals are specified with tR = tF = 1 ns/V (10% to 90% of VDD) and timed from a voltage level of (VIL + VIH)/2. 2 The SDA and SCL timing is measured with the input filters enabled. Switching off the input filters improves the transfer rate; however, it has a negative effect on the EMC
+behavior of the device.
+3 The master should add at least 300 ns for the SDA signal (with respect to the VOH (min) of the SCL signal) to bridge the undefined region of the falling edge of SCL. 4 Substitute VLOGIC for VDD on devices that include a VLOGIC pin. 5 Not applicable for standard mode.
+6 Expect the same timing when powering up the device after VDD is equal to 2.7 V. 7 Time to exit power-down to normal mode of AD5693R/AD5692R/AD5691R/AD5693 operation.
+
+Timing Diagrams
+
+Figure 3. I2C Serial Interface Timing Diagram
+
+Figure 4. I2C RESET and LDAC Timing
+
+analog.com
+
+Rev. E | 7 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+ABSOLUTE MAXIMUM RATINGS
+
+TA = 25°C, unless otherwise noted.
+
+Table 5. Parameter
+
+Rating
+
+VDD to GND VLOGIC to GND VOUT to GND
+VREF to GND
+Digital Input Voltage to GND1
+Operating Temperature Range Industrial
+Storage Temperature Range Junction Temperature (TJ max)
+Power Dissipation
+
+-0.3 V to +7 V -0.3 V to +7 V -0.3 V to VDD + 0.3 V or +7 V (whichever is less) -0.3 V to VDD + 0.3 V or +7 V (whichever is less) -0.3 V to VDD + 0.3 V or +7 V (whichever is less)
+-40°C to +105°C -65°C to +150°C 135°C (TJ max - TA)/JA
+
+1 Substitute VDD with VLOGIC on devices that include a VLOGIC pin.
+
+Stresses at or above those listed under Absolute Maximum Ratings may cause permanent damage to the product. This is a stress rating only; functional operation of the product at these or any other conditions above those indicated in the operational section of this specification is not implied. Operation beyond the maximum operating conditions for extended periods may affect product reliability.
+
+THERMAL RESISTANCE
+
+JA is defined by the JEDEC JESD51 standard, and the value is dependent on the test board and test environment.
+
+Table 6. Thermal Resistance1
+
+Package Type
+
+JA
+
+JC
+
+Unit
+
+8-Lead LFCSP
+
+90
+
+25
+
+°C/W
+
+10-Lead MSOP
+
+135
+
+N/A
+
+°C/W
+
+1 JEDEC 2S2P test board, still air (0 m/sec airflow).
+ESD CAUTION
+
+ESD (electrostatic discharge) sensitive device. Charged devices and circuit boards can discharge without detection. Although this product features patented or proprietary protection circuitry, damage may occur on devices subjected to high energy ESD.
+Therefore, proper ESD precautions should be taken to avoid performance degradation or loss of functionality.
+
+analog.com
+
+Rev. E | 8 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+PIN CONFIGURATIONS AND FUNCTION DESCRIPTIONS
+
+Figure 5. AD5693R/AD5691R Pin Configuration, 10-Lead MSOP
+
+Table 7. AD5693R/AD5691R Pin Function Descriptions, 10-Lead MSOP
+
+Pin No.
+
+Mnemonic
+
+Description
+
+1
+
+VDD
+
+Power Supply Input. These devices can be operated from 2.7 V to 5.5 V. Decouple the supply to GND.
+
+2
+
+VLOGIC
+
+Digital Power Supply. Voltage ranges from 1.62 V to 5.5 V. Decouple the supply to GND.
+
+3
+
+RESET
+
+Hardware Reset Pin. The RESET input is low level sensitive. When RESET is low, the device is reset and external pins are ignored. The
+
+input and DAC registers are loaded with zero code value and control register loaded with default values. Tie this pin to VLOGIC if not used. If this pin is forced low at power-up, the power-on reset (POR) circuit does not initialize the device correctly until this pin is released.
+
+4
+
+LDAC
+
+Load DAC. Transfers the content of the input register to the DAC register. It can be operated in two modes, asynchronously and
+
+synchronously, as shown in Figure 4. This pin can be tied permanently low, and the DAC updates when new data is written to the input
+
+register.
+
+5
+
+GND
+
+Ground Reference.
+
+6
+
+A0
+
+Programmable Address for Multiple Package Decoding. The address pin can be updated on-the-fly.
+
+7
+
+SCL
+
+Serial Clock Line.
+
+8
+
+SDA
+
+Serial Data Input/Output.
+
+9
+
+VREF
+
+Reference Input/Output. In the AD5693R/AD5691R, this is a reference output pin by default. It is recommended to use a 10 nF decoupling capacitor for the internal reference.
+
+10
+
+VOUT
+
+Analog Output Voltage from the DAC. The output amplifier has rail-to-rail operation.
+
+Figure 6. AD5693R/AD5692R/AD5691R/AD5693 Pin Configuration, 8-Lead LFCSP, LDAC Option
+
+Table 8. AD5693R/AD5692R/AD5691R/AD5693 Pin Function Descriptions, 8-Lead LFCSP, LDAC Option
+
+Pin No. Mnemonic Description
+
+1
+
+VDD
+
+Power Supply Input. These devices can be operated from 2.7 V to 5.5 V. Decouple the supply to GND.
+
+2
+
+LDAC
+
+Load DAC. Transfers the content of the input register to the DAC register. It can be operated in two modes, asynchronously and
+
+synchronously, as shown in Figure 4. This pin can be tied permanently low and the DAC updates when new data is written to the input
+
+register.
+
+3
+
+GND
+
+Ground Reference.
+
+4
+
+A0
+
+Programmable Address for Multiple Package Decoding. The address pin can be updated on-the-fly.
+
+5
+
+SCL
+
+Serial Clock Line.
+
+6
+
+SDA
+
+Serial Data Input/Output.
+
+7
+
+VREF
+
+Reference Input/Output. In the AD5693R/AD5692R/AD5691R, this is a reference output pin by default. In the AD5693, this pin is a reference
+
+input only. It is recommended to use a 10 nF decoupling capacitor for the internal reference.
+
+8
+
+VOUT
+
+Analog Output Voltage from the DAC. The output amplifier has rail-to-rail operation.
+
+EPAD
+
+Exposed Pad. Connect the exposed pad to GND.
+
+analog.com
+
+Rev. E | 9 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+PIN CONFIGURATIONS AND FUNCTION DESCRIPTIONS
+
+Figure 7. AD5693R-1/AD5691R-1 Pin Configuration, 8-Lead LFCSP, VLOGIC Option
+
+Table 9. AD5693R-1/AD5691R-1 Pin Function Descriptions, 8-Lead LFCSP, VLOGIC Option
+
+Pin No. Mnemonic
+
+Description
+
+1
+
+VDD
+
+Power Supply Input. These devices can be operated from 2.7 V to 5.5 V. Decouple the supply to GND.
+
+2
+
+VLOGIC
+
+Digital Power Supply. Voltage ranges from 1.62 V to 5.5 V. Decouple the supply to GND.
+
+3
+
+GND
+
+Ground Reference.
+
+4
+
+A0
+
+Programmable Address for Multiple Package Decoding. The address pin can be updated on-the-fly.
+
+5
+
+SCL
+
+Serial Clock Line.
+
+6
+
+SDA
+
+Serial Data Input/Output.
+
+7
+
+VREF
+
+Reference Input/Output. In the AD5693R-1/AD5691R-1, this is a reference output pin by default. It is recommended to use a 10 nF decoupling capacitor for the internal reference.
+
+8
+
+VOUT
+
+Analog Output Voltage from the DAC. The output amplifier has rail-to-rail operation.
+
+EPAD
+
+Exposed Pad. Connect the exposed pad to GND.
+
+Figure 8. AD5693R-2 Pin Configuration, 8-Lead LFCSP, RESET Option
+
+Table 10. AD5693R-2 Pin Function Descriptions, 8-Lead LFCSP, RESET Option
+
+Pin No. Mnemonic Description
+
+1
+
+VDD
+
+Power Supply Input. These devices can be operated from 2.7 V to 5.5 V. Decouple the supply to GND.
+
+2
+
+RESET
+
+Hardware Reset Pin. The RESET input is low level sensitive. When RESET is low, the device is reset and external pins are ignored. The input
+
+and DAC registers are loaded with zero code value and the control register is loaded with default values. Tie this pin to VDD if not used. If this pin is forced low at power-up, the power-on reset (POR) circuit does not initialize the device correctly until this pin is released.
+
+3
+
+GND
+
+Ground Reference.
+
+4
+
+A0
+
+Programmable Address for Multiple Package Decoding. The address pin can be updated on-the-fly.
+
+5
+
+SCL
+
+Serial Clock Line.
+
+6
+
+SDA
+
+Serial Data Input/Output.
+
+7
+
+VREF
+
+Reference Input/Output. In the AD5693R-2, this is a reference output pin by default. It is recommended to use a 10 nF decoupling capacitor for
+
+the internal reference.
+
+8
+
+VOUT
+
+Analog Output Voltage from the DAC. The output amplifier has rail-to-rail operation.
+
+EPAD
+
+Exposed Pad. Connect the exposed pad to GND.
+
+analog.com
+
+Rev. E | 10 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+TYPICAL PERFORMANCE CHARACTERISTICS
+
+Figure 9. AD5693R/AD5693 INL
+
+Figure 12. AD5693R/AD5693 DNL
+
+Figure 10. AD5692R INL
+
+Figure 13. AD5692R DNL
+
+Figure 11. AD5691R INL analog.com
+
+Figure 14. AD5691R DNL Rev. E | 11 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+TYPICAL PERFORMANCE CHARACTERISTICS
+
+Figure 15. INL and DNL Error vs. Temperature (AD5693R/AD5693)
+
+Figure 18. INL and DNL Error vs. VREF (AD5693R/AD5693)
+
+Figure 16. INL and DNL Error vs. VDD
+
+Figure 19. TUE vs. Code
+
+Figure 17. TUE vs. Temperature analog.com
+
+Figure 20. TUE vs. VDD Rev. E | 12 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+TYPICAL PERFORMANCE CHARACTERISTICS
+
+Figure 21. Gain Error and Full-Scale Error vs. Temperature
+
+Figure 24. Gain Error and Full-Scale Error vs. VDD
+
+Figure 22. Zero Code Error and Offset Error vs. Temperature
+
+Figure 25. Zero Code Error and Offset Error vs. VDD
+
+Figure 23. Internal Reference Voltage vs. Temperature (Grade B) analog.com
+
+Figure 26. Reference Output Spread Rev. E | 13 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+TYPICAL PERFORMANCE CHARACTERISTICS
+
+Figure 27. Internal Reference Voltage vs. VDD
+
+Figure 30. Internal Reference Voltage vs. Load Current
+
+Figure 28. Internal Reference Noise, 0.1 Hz to 10 Hz
+
+Figure 31. Internal Reference Noise Spectral Density vs. Frequency
+
+Figure 29. 0.1 Hz to 10 Hz Output Noise Plot, Internal Reference On
+
+Figure 32. 0.1 Hz to 10 Hz Output Noise Plot, External Reference
+
+analog.com
+
+Rev. E | 14 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+TYPICAL PERFORMANCE CHARACTERISTICS
+
+Figure 33. Noise Spectral Density vs. Frequency, Gain = 1
+
+Figure 36. Headroom/Footroom vs. Load Current
+
+Figure 34. Source and Sink Capability, Gain = 1
+
+Figure 37. Source and Sink Capability, Gain = 2
+
+Figure 35. IDD vs. Temperature analog.com
+
+Figure 38. Digital-to-Analog Glitch Impulse Rev. E | 15 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+TYPICAL PERFORMANCE CHARACTERISTICS
+
+Figure 39. Capacitive Load vs. Settling Time, Gain = 1
+
+Figure 42. Capacitive Load vs. Settling Time, Gain = 2
+
+Figure 40. Total Harmonic Distortion at 1 kHz
+
+Figure 43. Multiplying Bandwidth, External Reference = 2.5 V, ±0.1 V p-p, 10 kHz to 10 MHz
+
+Figure 41. Power-On Reset to 0 V analog.com
+
+Figure 44. Exiting Power-Down to Midscale Rev. E | 16 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+TERMINOLOGY
+Relative Accuracy or Integral Nonlinearity (INL) For the DAC, relative accuracy or integral nonlinearity is a measurement of the maximum deviation, in LSBs, from a straight line passing through the endpoints of the DAC transfer function. For typical INL vs. code plots, see Figure 9, Figure 10, and Figure 11. Differential Nonlinearity (DNL) Differential nonlinearity is the difference between the measured change and the ideal 1 LSB change between any two adjacent codes. A specified differential nonlinearity of ±1 LSB maximum ensures monotonicity. This DAC is guaranteed monotonic by design. For typical DNL vs. code plots, see Figure 12, Figure 13, and Figure 14. Zero Code Error Zero code error is a measurement of the output error when zero code (0x0000) is loaded to the DAC register. Ideally, the output is 0 V. The zero code error is always positive in the AD5693R/ AD5692R/AD5691R/AD5693 because the output of the DAC cannot go below 0 V due to a combination of the offset errors in the DAC and the output amplifier. Zero code error is expressed in mV. For plots of zero code error, see Figure 22 and Figure 25. Full-Scale Error Full-scale error is a measurement of the output error when fullscale code (0xFFFF) is loaded to the DAC register. Ideally, the output is VREF - 1 LSB or |2 × VREF| - 1 LSB. Full-scale error is expressed in percent of full-scale range. For plots of full-scale error vs. temperature, see Figure 21 and Figure 24. Gain Error Gain error is a measure of the span error of the DAC. It is the deviation in slope of the DAC transfer characteristic from the ideal expressed as % of FSR. Zero Code Error Drift Zero code error drift is a measurement of the change in zero code error with a change in temperature. It is expressed in µV/°C. Gain Temperature Coefficient Gain temperature coefficient is a measurement of the change in gain error with changes in temperature. It is expressed in ppm of FSR/°C. Offset Error Offset error is a measure of the difference between VOUT (actual) and VOUT (ideal) expressed in mV in the linear region of the transfer function. Offset error is measured on the AD5693R with Code 512 loaded in the DAC register (Code 256 for the AD5692R and Code 128 for the AD5693R/AD5693). It can be negative or positive.
+
+DC Power Supply Rejection Ratio (PSRR) PSRR indicates how the output of the DAC is affected by changes in the supply voltage. PSRR is the ratio of the change in VOUT to a change in VDD for full-scale output of the DAC. It is measured in mV/V. VREF is held at 2 V, and VDD is varied by ±10%. Output Voltage Settling Time This is the amount of time it takes for the output of a DAC to settle to a specified level for a ¼ to ¾ full-scale input change. Digital-to-Analog Glitch Impulse Digital-to-analog glitch impulse is the impulse injected into the analog output when the input code in the DAC register changes state. It is normally specified as the area of the glitch in nV-sec, and is measured when the digital input code is changed by 1 LSB at the major carry transition (0x7FFF to 0x8000) Digital Feedthrough Digital feedthrough is a measure of the impulse injected into the analog output of the DAC from the digital inputs of the DAC, but is measured when the DAC output is not updated. It is specified in nV-sec, and measured with a full-scale code change on the data bus, that is, from all 0s to all 1s and vice versa. Noise Spectral Density Noise spectral density is a measurement of the internally generated random noise. Random noise is characterized as a spectral density (nV/ Hz). It is measured by loading the DAC to midscale and measuring noise at the output. It is measured in nV/ Hz. For plot of noise spectral density, see Figure 33. The noise spectral density for the reference is shown in Figure 31. Multiplying Bandwidth The amplifiers within the DAC have a finite bandwidth. The multiplying bandwidth is a measure of these finite bandwidths. A sine wave on the reference (with full-scale code loaded to the DAC) appears on the output. The multiplying bandwidth is the frequency at which the output amplitude falls to 3 dB below the input. Total Harmonic Distortion (THD) THD is the difference between an ideal sine wave and its attenuated version using the DAC. The sine wave is used as the reference for the DAC, and THD is a measurement of the harmonics present on the DAC output. It is measured in dB. Voltage Reference Temperature Coefficient (TC) Voltage reference TC is a measure of the change in the reference output voltage with a change in temperature. The reference TC is calculated using the box method, which defines the TC as the maximum change in the reference output over a given temperature range expressed in ppm/°C as follows:
+
+analog.com
+
+Rev. E | 17 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+TERMINOLOGY
+
+TC =
+
+VREF - VREFmin VREFnom × TempRange
+
+× 106
+
+(1)
+
+where: VREFmax is the maximum reference output measured over the total temperature range.
+
+VREFmin is the minimum reference output measured over the total temperature range. VREFnom is the nominal reference output voltage, 2.5 V. TempRange is the specified temperature range, -40°C to +105°C.
+
+analog.com
+
+Rev. E | 18 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+THEORY OF OPERATION
+
+DIGITAL-TO-ANALOG CONVERTER
+
+The AD5693R/AD5692R/AD5691R/AD5693 are single 16-bit, 14bit, and 12-bit, serial input, voltage output DACs with a 2.5 V internal reference. The devices operate from supply voltages of 2.7 V to 5.5 V. Data is written to the AD5693R/AD5692R/AD5691R/ AD5693 in a 24-bit word format via an I2C serial interface.
+
+The AD5693R/AD5692R/AD5691R/AD5693 incorporate a power-on reset circuit that ensures that the DAC output powers up to zero scale. The devices also have a software power-down mode that reduces the current consumption to 2 µA maximum.
+
+TRANSFER FUNCTION
+
+The internal reference is on by default. The input coding to the DAC is straight binary. The ideal output voltage is given by the following equations:
+
+For the AD5693R/AD5693,
+
+VOUT D
+
+= Gain × VREF ×
+
+D 65, 536
+
+(2)
+
+For the AD5692R,
+
+VOUT D
+
+= Gain × VREF ×
+
+D 16, 384
+
+(3)
+
+For the AD5691R,
+
+VOUT D
+
+= Gain × VREF ×
+
+D 4096
+
+(4)
+
+where: D is the decimal equivalent of the binary code that is loaded to the DAC register. Gain is the gain of the output amplifier and it is set to ×1 by default. The gain can also be set to ×2 using the gain bit in the control register.
+
+DAC ARCHITECTURE
+
+The AD5693R/AD5692R/AD5691R/AD5693 implement a segmented string DAC architecture with an internal output buffer. Figure 45 shows the internal block diagram.
+
+Figure 45. DAC Channel Architecture Block Diagram
+The simplified segmented resistor string DAC structure is shown in Figure 46. The code loaded to the DAC register determines the switch on the string that is connected to the output buffer.
+
+Because each resistance in the string has same value, R, the string DAC is guaranteed monotonic.
+Figure 46. Simplified Resistor String Structure
+Internal Reference The AD5693R/AD5692R/AD5691R on-chip reference is on at power-up but can be disabled via a write to the control register. The AD5693R/AD5692R/AD5691R each have a 2.5 V, 2 ppm/°C reference, giving a full-scale output of 2.5 V or 5 V, depending on the state of the gain bit. The internal reference is available at the VREF pin. It is internally buffered and capable of driving external loads of up to 5 mA. External Reference The VREF pin is an input pin in the AD5693. The VREF pin can also be configured as an input pin on the AD5693R/AD5692R/ AD5691R, allowing the use of an external reference if the application requires it. In the AD5693R/AD5692R/AD5691R, the default condition of the on-chip reference is on at power-up. Before connecting an external reference to the pin, disable the internal reference by writing to the REF bit (Bit DB12) in the control register. Output Buffer The output buffer is designed as an input/output rail-to-rail buffer, which gives a maximum output voltage range of up to VDD. The gain bit sets the segmented string DAC gain to ×1 or ×2, as shown in Table 14. The output buffer voltage is determined by VREF, the gain bit, and the offset and gain errors. The output buffer can drive a 10 nF capacitance with a 2 k resistor in parallel, as shown in Figure 39 and Figure 42. If a higher capacitance load is required, use the snubber method or a shunt
+
+analog.com
+
+Rev. E | 19 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+THEORY OF OPERATION resistor to isolate the load from the output amplifier. The slew rate is 0.7 V/µs with a ¼ to ¾ scale settling time of 5 µs.
+
+analog.com
+
+Rev. E | 20 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+SERIAL INTERFACE
+The AD5693R/AD5692R/AD5691R/AD5693 have 2-wire, I2C-compatible serial interfaces. These devices can be connected to an I2C bus as a slave device, under the control of a master device. See Figure 3 for a timing diagram of a typical write sequence. The AD5693R/AD5692R/AD5691R/AD5693 support standard (100 kHz) and fast (400 kHz) data transfer modes. Support is not provided for 10-bit addressing and general call addressing. I2C SERIAL DATA INTERFACE The 2-wire serial bus protocol operates as follows: 1. The master initiates data transfer by establishing a start condi-
+tion when a high-to-low transition on the SDA line occurs while SCL is high. The following byte is the address byte, which consists of the 7-bit slave address. The slave address corresponding to the transmitted address responds by pulling SDA low during the 9th clock pulse (this is called the acknowledge (ACK) bit). At this stage, all other devices on the bus remain idle while the selected device waits for data to be written to, or read from, its shift register. 2. Data is transmitted over the serial bus in sequences of nine clock pulses (eight data bits followed by an acknowledge bit). The transitions on the SDA line must occur during the low period of SCL and remain stable during the high period of SCL. 3. When all data bits have been read or written, a stop condition is established. In write mode, the master pulls the SDA line high during the 10th clock pulse to establish a stop condition. In read mode, the master issues a no acknowledge for the ninth clock
+
+pulse (that is, the SDA line remains high). The master then brings the SDA line low before the 10th clock pulse, and then high during the 10th clock pulse to establish a stop condition.
+
+I2C ADDRESS
+
+The AD5693R/AD5692R/AD5691R/AD5693 have a 7-bit slave address. The five MSBs are 10011. The second last bit set by the state of the A0 address pin and the LSB is 0. The ability to make hardwired changes to A0 lets the user have two of these devices on one bus, as outlined in Table 11. Additionally, the pin can be updated before starting the transmission, allowing multiple devices in the same bus by connecting the pin to a GPIO or a multiplexer.
+
+Table 11. Device Address Selection
+
+A0 Pin Connection
+
+A0
+
+GND
+
+0
+
+VLOGIC (VDD on LFCSP Package)
+
+1
+
+WRITE OPERATION
+
+I2C Address
+1001100 1001110
+
+When writing to the AD5693R/AD5692R/AD5691R/AD5693, the user must begin with a start condition followed by an address byte (R/W = 0), after which the DAC acknowledges that it is prepared to receive data by pulling SDA low, as shown in Figure 47. The AD5693R/AD5692R/AD5691R/AD5693 require a command byte that controls various DAC functions (see Table 12) and two bytes of data for the DAC. All these data bytes are acknowledged by the AD5693R/AD5692R/AD5691R/AD5693. A stop condition follows. The write sequence is shown in Figure 47.
+
+Figure 47. I2C Write Operation
+
+Table 12. Command Table1
+
+Command Byte
+
+DB7 DB6 DB5 DB4
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+1
+
+0
+
+0
+
+1
+
+0
+
+[DB3:DB0] XXXX XXXX XXXX
+
+Data High Byte
+
+[DB7:DB3] [DB2:DB0]
+
+XXXXX
+
+XXX
+
+DB15:DB11 XXXXX
+
+DB10:DB8 XXX
+
+0
+
+0
+
+1
+
+1
+
+XXXX
+
+0
+
+1
+
+0
+
+0
+
+XXXX
+
+DB15:DB11 DB15:DB11
+
+DB10:DB8 000
+
+1 X is don't care.
+
+[DB7:DB4] XXXX DB7:DB4 XXXX
+DB7:DB4 0000
+
+Data Low Byte
+
+DB3 DB2 DB1 DB0 Operation
+
+X
+
+X
+
+X
+
+NOP: do nothing.
+
+DB32 DB22 DB12, 3 DB02, 3 Write input register.
+
+X
+
+X
+
+X
+
+X
+
+Update DAC register (software
+
+LDAC).
+
+DB32 DB22 DB12, 3 DB02, 3 Write DAC and input registers.
+
+0
+
+0
+
+0
+
+0
+
+Write control register.
+
+analog.com
+
+Rev. E | 21 of 27
+
+Data Sheet
+SERIAL INTERFACE
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+2 This bit is a don't care for the AD5691R. 3 This bit is a don't care for the AD5692R.
+Write Input Register The input register allows the preloading of a new value for the DAC register. The transfer from the input register to the DAC register can be triggered by hardware, the LDAC pin, or by software using Command 2. If new data is loaded into the DAC register, the DAC register automatically overwrites the input register.
+
+Update DAC Register This command transfers the contents of the input register to the DAC register and, consequently, the VOUT pin is updated. The data contained in the serial write is ignored. This operation is equivalent to a software LDAC .
+
+Write DAC Register This command updates the DAC output on completion of the write operation. The input register is refreshed automatically with the DAC register value.
+
+Write Control Register
+
+The control register is used to set the power-down and gain functions. It is also used to enable/disable the internal reference and perform a software reset. See Table 13 for the control register functionality.
+
+Table 13. Control Register Bits
+
+D15
+
+D14
+
+D13
+
+D12
+
+D11
+
+Reset
+
+PD1
+
+PD0
+
+REF
+
+Gain
+
+Gain Bit
+
+The gain bit selects the gain of the output amplifier. Table 14 shows how the output voltage range corresponds to the state of the gain bit.
+
+Table 14. Gain Bit
+
+Gain
+
+Output Voltage Range
+
+0
+
+0 V to VREF (default)
+
+1
+
+0 V to 2 × VREF
+
+REF Bit
+
+In the AD5693R/AD5692R/AD5691R only, the on-chip reference is on at power-up by default. This reference can be turned on or off by setting a software programmable bit, DB12, in the control register. Table 15 shows how the state of the bit corresponds to the mode of operation.
+
+analog.com
+
+To reduce the power consumption, it is recommended to disable the internal reference if the device is placed in power-down mode.
+
+Table 15. Reference Bit
+
+REF
+
+Reference Function
+
+0
+
+Reference enabled (default)
+
+1
+
+Reference disabled
+
+PD0 and PD1 Bits
+
+The AD5693R/AD5692R/AD5691R/AD5693 contain two separate modes of operation that are accessed by writing to the control register.
+
+In normal mode, the output buffer is directly connected to the VOUT pin.
+
+In power-down mode, the output buffer is internally disabled and the VOUT pin output impedance can be selected to a well known value, as shown in Table 16.
+
+Table 16. Operation Modes Operating Mode
+Normal Mode Power-Down Modes
+1 k Output Impedance 100 k Output Impedance Three-State Output Impedance
+
+PD1 PD0
+
+0
+
+0
+
+0
+
+1
+
+1
+
+0
+
+1
+
+1
+
+In power-down mode, the device disables the output buffer but does not disable the internal reference. To achieve maximum power savings, it is recommended to disable the internal reference.
+
+Disabling both the internal reference and the output buffer results in the supply current falling to 2 A at 5 V.
+
+The output stage is shown in Figure 48.
+
+Figure 48. Output Stage During Power-Down
+The output amplifier is shut down when the power-down mode is activated. However, unless the internal reference is powered down (using Bit DB12 in the control register), the bias generator, reference, and resistor string remain on. The supply current falls
+Rev. E | 22 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+SERIAL INTERFACE
+to 2 A at 5 V. The contents of the DAC register are unaffected when in power-down mode, and the DAC register can continue to be updated. The time that is required to exit power-down is typically 4 µs for VDD = 5 V, or 600 µs if the reference is disabled. Reset Bit The AD5693R/AD5692R/AD5691R/AD5693 control register contains a software reset bit that resets the DAC to zero-scale and resets the input, DAC, and control registers to their default values. A software reset is initiated by setting the RESET bit in the control register to 1. When the software reset has completed, the reset bit is cleared to 0 automatically.
+
+READ OPERATION When reading the input register back from the AD5693R/AD5692R/ AD5691R/AD5693 DACs, the user begins with an address byte (R/W = 1), after which the DAC acknowledges that it is prepared to transmit data by pulling SDA low. Two bytes of data containing the contents of the input register are then read from the DAC, as shown in Figure 49. A NACK condition from the master followed by a STOP condition completes the read sequence.
+
+Figure 49. I2C Read Operation
+
+analog.com
+
+Rev. E | 23 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+SERIAL INTERFACE
+Load DAC (Hardware LDAC Pin) The AD5693R/AD5692R/AD5691R/AD5693 DAC has a double buffered interface consisting of an input register and a DAC register. The LDAC pin transfers data from the input register to the DAC register, and the output is updated.
+Synchronous DAC Update If the LDAC pin is held low while the input register is written, the DAC register, input register, and output are updated on the last SCL falling edge before the ACK bit, as shown in Figure 3.
+Asynchronous DAC Update LDAC is held high while data is transmitted to the device. The DAC output is updated by taking LDAC low after the stop condition has been generated. The output DAC is updated on the falling edge of the LDAC pin. If LDAC is pulsed while the device is accessed, the pulse is ignored. HARDWARE RESET RESET is an active low signal that resets the DAC output to zero-scale and sets the input, DAC, and control registers to their default values. It is necessary to keep RESET low for 75 ns to complete the operation. When the RESET signal is returned high, the output remains at zero scale until a new value is programmed. While the RESET pin is low, the AD5693R/AD5692R/AD5691R/ AD5693 ignore any new command. If the RESET pin is held low at power-up, the internal reference is not initialized correctly until the RESET pin is released. THERMAL HYSTERESIS Thermal hysteresis is the voltage difference induced on the reference voltage by sweeping the temperature from ambient to cold, to hot, and then back to ambient. The thermal hysteresis data is shown in Figure 50. It is measured by sweeping the temperature from ambient to -40°C, then to +105°C, and finally returning to ambient. The VREF delta is measured between the two ambient measurements; the result is shown in solid lines in Figure 50. The same temperature sweep and measurements were immediately repeated; the results are shown in dashed lines in Figure 50.
+
+Figure 50. Thermal Hysteresis
+POWER-UP SEQUENCE Because diodes limit the voltage compliance at the digital pins and analog pins, it is important to power GND first before applying any voltage to VDD, VOUT, and VLOGIC. Otherwise, the diode is forward-biased such that VDD is powered unintentionally. The ideal power-up sequence is GND, VDD, VLOGIC, VREF, followed by the digital inputs. RECOMMENDED REGULATOR The AD5693R/AD5692R/AD5691R/AD5693 use a 5 V (VDD) supply as well as a digital logic supply (VLOGIC). The analog and digital supplies required for the AD5693R/ AD5692R/AD5691R/AD5693 can be generated using Analog Devices, Inc., low dropout (LDO) regulators such as the ADP7118 and the ADP162, respectively, for analog and digital supplies. LAYOUT GUIDELINES In any circuit where accuracy is important, careful consideration of the power supply and ground return layout helps to ensure the rated performance. Design the printed circuit board (PCB) on which the ADCs are mounted such that the AD5693R/AD5692R/ AD5691R/AD5693 lie on the analog plane. Ensure that the AD5693R/AD5692R/AD5691R/AD5693 have ample supply bypassing of 10 µF, in parallel with a 0.1 µF capacitor on each supply that is located as near the package as possible (ideally, right up against the device). The 10 µF capacitors are of the tantalum bead type. Ensure that the 0.1 µF capacitor has low effective series resistance (ESR) and low effective series inductance (ESI), such as the common ceramic types, which provide a low impedance path to ground at high frequencies to handle transient currents due to internal logic switching. In systems where many devices are on one board, it is often useful to provide some heat sinking capability to allow the power to dissipate easily.
+
+analog.com
+
+Rev. E | 24 of 27
+
+Data Sheet
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+SERIAL INTERFACE
+The LFCSP package of the AD5693R/AD5692R/AD5691R/AD5693 has an exposed pad beneath the device. Connect this pad to the GND supply of the device. For optimum performance, use special consideration when designing the motherboard and mounting the package. For enhanced thermal, electrical, and board level performance, solder the exposed pad on the bottom of the package to the corresponding thermal land pad on the PCB. Design thermal vias into the PCB land pad area to further improve heat dissipation. The GND plane on the device can be increased (as shown in Figure 51) to provide a natural heat sinking effect.
+
+Figure 51. Pad Connection to Board
+
+analog.com
+
+Rev. E | 25 of 27
+
+Data Sheet
+OUTLINE DIMENSIONS
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+Package Drawing (Option)
+CP-8-10 RM-10
+
+Package Type
+LFCSP MSOP
+
+Package Description
+8-Lead Lead Frame Chip Scale Package 10-Lead Mini Small Outline Package
+
+For the latest package outline information and land patterns (footprints), go to Package Index.
+
+ORDERING GUIDE
+
+Updated: February 13, 2024
+
+Model1
+AD5691RACPZ-1RL7 AD5691RBCPZ-RL7 AD5691RBRMZ AD5691RBRMZ-RL7 AD5692RACPZ-RL7 AD5693BCPZ-RL7 AD5693RACPZ-1RL7 AD5693RACPZ-RL7 AD5693RARMZ AD5693RARMZ-RL7 AD5693RBCPZ-2RL7 AD5693RBRMZ AD5693RBRMZ-RL7
+1 Z = RoHS Compliant Part.
+
+Temperature Range
+-40°C to +105°C -40°C to +105°C -40°C to +105°C -40°C to +105°C -40°C to +105°C -40°C to +105°C -40°C to +105°C -40°C to +105°C -40°C to +105°C -40°C to +105°C -40°C to +105°C -40°C to +105°C -40°C to +105°C
+
+Package Description
+8-Lead LFCSP (2mm x 2mm w/ EP) 8-Lead LFCSP (2mm x 2mm w/ EP) 10-Lead MSOP 10-Lead MSOP 8-Lead LFCSP (2mm x 2mm w/ EP) 8-Lead LFCSP (2mm x 2mm w/ EP) 8-Lead LFCSP (2mm x 2mm w/ EP) 8-Lead LFCSP (2mm x 2mm w/ EP) 10-Lead MSOP 10-Lead MSOP 8-Lead LFCSP (2mm x 2mm w/ EP) 10-Lead MSOP 10-Lead MSOP
+
+Packing Quantity Reel, 3000 Reel, 3000
+Reel, 1000 Reel, 3000 Reel, 3000 Reel, 3000 Reel, 3000
+Reel, 1000 Reel, 3000
+Reel, 1000
+
+Package Option
+CP-8-10 CP-8-10 RM-10 RM-10 CP-8-10 CP-8-10 CP-8-10 CP-8-10 RM-10 RM-10 CP-8-10 RM-10 RM-10
+
+Marking Code
+5W 6M DK2 DK2 4M AA AC AB DJU DJU AD DJV DJV
+
+RESOLUTION (BITS), PINOUT, AND PERFORMANCE OPTIONS
+
+Model1
+AD5691RACPZ-1RL7 AD5691RBCPZ-RL7 AD5691RBRMZ AD5691RBRMZ-RL7 AD5692RACPZ-RL7 AD5693BCPZ-RL7 AD5693RACPZ-1RL7 AD5693RACPZ-RL7 AD5693RARMZ AD5693RARMZ-RL7 AD5693RBCPZ-2RL7 AD5693RBRMZ AD5693RBRMZ-RL7
+1 Z = RoHS Compliant Part.
+
+Resolution (Bits)
+12 12 12 12 14 16 16 16 16 16 16 16 16
+
+Pinout VLOGIC LDAC
+LDAC LDAC VLOGIC LDAC
+RESET
+
+Performance
+A Grade B Grade B Grade B Grade A Grade B Grade A Grade A Grade A Grade A Grade B Grade B Grade B Grade
+
+EVALUATION BOARDS
+
+Model1 EVAL-AD5693RARDZ
+
+Package Description Evaluation Board
+
+1 Z = RoHS Compliant Part.
+I2C refers to a communications protocol originally developed by Philips Semiconductors (now NXP Semiconductors).
+
+analog.com
+
+Rev. E | 26 of 27
+
+Data Sheet
+OUTLINE DIMENSIONS
+
+AD5693R/AD5692R/AD5691R/AD5693
+
+©2014-2024 Analog Devices, Inc. All rights reserved. Trademarks and registered trademarks are the property of their respective owners. One Analog Way, Wilmington, MA 01887-2356, U.S.A.
+
+Rev. E | 27 of 27
+
+

@@ -1,0 +1,6389 @@
+
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+ADS1220  PGA  4 2kSPS24  ADC
+
+1 
+·  ­  120A
+· 2.3V  5.5V · : 1  128 ·  2kSPS ·  20  ·  20SPS 
+ 50Hz  60Hz ·  · 
+­ 10A  1.5mA ·  2.048V 5ppm/°C ·  2%  · 
+­ 0.5°C · SPI  1
+2 
+·  ­ 
+· PLC  DCS  · 
+­  · 
+3 
+
+  (MUX)   (PGA)  
+ 2,000  (SPS)   20SPS   50Hz  60Hz   PGA  128  PGA  ADS1220   (RTD)  PGA   PGA 4  
+   PGA                120A  ADS1220      VQFN-16  TSSOP-16  ­40°C  +125°C
+
+ ADS1220
+
+
+(1)
+
+(2)
+
+RVAVQFN16 3.5mm × 3.5mm
+
+PWTSSOP16 5.0mm × 6.4mm
+
+(1)  
+(2)  × 
+
+ADS1220  24  (ADC) 
+
+3.3V
+
+AIN0
+
+3.3V
+
+3.3V
+
+0.1µF
+
+0.1µF
+
+10¡A to
+1.5mA
+
+AVDD
+2.048V Reference
+
+REFP0 REFN0
+
+DVDD
+
+Reference MUX
+
+ADS1220
+
+Thermocouple
+
+Isotherma l Block
+
+AIN1 AIN2 AIN3
+
+MUX
+
+AINP AINN
+
+PGA
+
+Precision Temperature
+Sensor
+
+24-Bit
+¢ ADC
+Low-Drift Oscillator
+
+Digital Filter and SPI
+Interface
+
+CS SCLK DIN DOUT/DRDY DRDY
+
+AVSS
+
+CLK
+
+DGND
+
+K 
+
+ TI TI  
+ ti.com  English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+
+
+1 ................................................................................... 1 2 ................................................................................... 1 3 ................................................................................... 1 4 .........................................................................3 5 ................................................................. 4 6 ................................................................................... 5
+6.1 ...........................................................5 6.2 ESD .................................................................... 5 6.3 .............................................................. 6 6.4 .................................................................. 6 6.5 ......................................................................7 6.6 SPI ...............................................................9 6.7 SPI ...............................................................9 6.8 ......................................................................... 9 6.9 ....................................................................10 7 ................................................................... 16 7.1 ....................................................................16 8 .......................................................................... 19 8.1 ...........................................................................19 8.2 ................................................................ 19 8.3 ....................................................................20
+8.3.1 ......................................................... 20 8.3.2  PGA........................................................ 21 8.3.3 ............................................................. 26 8.3.4 .................................................................26 8.3.5 .................................................................26 8.3.6 ......................................................... 27 8.3.7 ......................................................30 8.3.8 ......................................................... 30 8.3.9 ......................................................31 8.3.10 ....................................................... 31 8.3.11 ........................................................32 8.3.12 ........................................................... 32 8.3.13 ....................................................... 33 8.4 ............................................................ 34 8.4.1 ......................................................... 34 8.4.2 ............................................................. 34 8.4.3 ............................................................. 35 8.5 ...........................................................................36
+
+8.5.1 ............................................................. 36 8.5.2 ............................................................. 37 8.5.3 .................................................................... 38 8.5.4 ............................................................. 38 8.5.5 ............................................................. 40 8.5.6 ......................................................40 8.6 ................................................................ 42 8.6.1 ......................................................... 42 8.6.2 ......................................................... 42 9 .......................................................................47 9.1 ....................................................................47 9.1.1 ......................................................47 9.1.2 ......................................................48 9.1.3 ....................................... 49 9.1.4 ....................................49 9.1.5 ........................................... 50 9.1.6 ......................................................... 51 9.2 ....................................................................52 9.2.1 K -200°C  +1,250°C........... 52 9.2.2 3  RTD ­200°C  +850°C..............55 9.2.3 .................................................. 62 9.3 ............................................................ 64 9.3.1 ............................................................. 64 9.3.2 ............................................................. 64 9.3.3 ............................................................. 64 9.4 ...........................................................................65 9.4.1 ............................................................. 65 9.4.2 ............................................................. 66 10 ............................................................. 67 10.1 ..................................................................67 10.1.1 ........................................................... 67 10.2 ................................................... 67 10.3 ..................................................................67 10.4 .........................................................................67 10.5 .......................................................... 67 10.6 ..................................................................... 67 11 ................................................................. 67 12 ............................................... 68
+
+2 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+4 
+
+ ADS1119
+
+ 
+16
+
+ADS1219
+
+24
+
+ADS1120
+
+16
+
+ADS1220
+
+24
+
+ADS112C04
+
+16
+
+ADS122C04
+
+24
+
+ADS112U04
+
+16
+
+ADS122U04
+
+24
+
+ADS112S14
+
+16
+
+ADS122S14
+
+24
+
+ADS112C14
+
+16
+
+ADS122C14
+
+24
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+
+
+ (kSPS)
+
+
+
+4
+
+1
+
+4
+
+4
+
+1
+
+4
+
+128
+
+2
+
+4
+
+128
+
+2
+
+4
+
+128
+
+2
+
+4
+
+128
+
+2
+
+4
+
+128
+
+2
+
+4
+
+128
+
+2
+
+4
+
+256
+
+64
+
+8
+
+256
+
+64
+
+8
+
+256
+
+64
+
+8
+
+256
+
+64
+
+8
+
+ I2C I2C SPI SPI I2C I2C UART UART SPI SPI I2C I2C
+
+            
+
+             
+
+            
+
+
+
+
+ 
+ 
+
+
+
+
+ 
+ 
+ 
+ 
+
+
+WQFN-16 TSSOP-16 WQFN-16 TSSOP-16 VQFN-16 TSSOP-16 VQFN-16 TSSOP-16 WQFN-16 TSSOP-16 WQFN-16 TSSOP-16 WQFN-16 TSSOP-16 WQFN-16 TSSOP-16 WQFN-16 DBSGA-16 WQFN-16 DBSGA-16 WQFN-16 DBSGA-16 WQFN-16 DBSGA-16
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+
+
+3
+
+English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+5 
+
+www.ti.com.cn
+
+CS SCLK DIN DOUT/ DRDY
+
+SCLK 1
+
+16 15 14 13
+
+CS 2
+
+CLK 1
+
+12 DRDY
+
+CLK 3
+
+DGND 2 AVSS 3
+
+Thermal Pad
+
+11 DVDD 10 AVDD
+
+DGND 4 AVSS 5
+
+AIN3/REFN1 4
+
+9 AIN0/REFP1 AIN3/REFN1 6
+
+5678
+
+AIN2 7 REFN0 8
+
+16 DIN 15 DOUT/DRDY 14 DRDY 13 DVDD 12 AVDD 11 AIN0/REFP1 10 AIN1 9 REFP0
+
+AIN2 REFN0 REFP0
+AIN1
+
+ 5-1. RVA  16  VQFN
+
+ 5-2. PW  16  TSSOP
+
+ AIN0/REFP1 AIN1 AIN2
+AIN3/REFN1
+AVDD AVSS CLK CS DGND DIN DOUT/DRDY
+DRDY
+DVDD REFN0 REFP0 SCLK 
+
+
+
+
+
+RVA
+
+PW
+
+9
+
+11
+
+8
+
+10
+
+5
+
+7
+
+4
+
+6
+
+10
+
+12
+
+3
+
+5
+
+1
+
+3
+
+16
+
+2
+
+2
+
+4
+
+14
+
+16
+
+13
+
+15
+
+12
+
+14
+
+11
+
+13
+
+6
+
+8
+
+7
+
+9
+
+15
+
+1
+
+Pad
+
+--
+
+ 5-1. 
+
+   
+
+      
+
+   
+--
+
+(1)  0 1  1  2  3 1  AIN3/REFN1  AVSS   100nF AVSS   DGND  DGND      DVDD  100nF DGND  0  0   PowerPAD AVSS
+
+(1) 
+
+4 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+6  6.1 
+(1)
+
+
+   
+
+AVDD  AVSS DVDD  DGND AVSS  DGND AIN0/REFP1AIN1AIN2AIN3/REFN1REFP0 REFN0 CSSCLKDINDOUT/DRDYDRDYCLK  TJ Tstg
+
+ -0.3 -0.3 -2.8
+AVSS ­ 0.3
+DGND ­ 0.3 -10 -40 -60
+
+ 7 7 0.3
+AVDD + 0.3
+DVDD + 0.3 10 150 150
+
+ V V V
+V
+V mA °C °C
+
+(1)      
+
+6.2 ESD 
+
+V(ESD) 
+
+ (HBM) ANSI/ESDA/JEDEC JS-001 (1)  (CDM) JEDEC  JESD22C101(2)
+
+(1) JEDEC  JEP155 500V HBM  ESD  (2) JEDEC  JEP157 250V CDM  ESD 
+
+ ±2000 ±500
+
+ V
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+
+
+5
+
+English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+6.3 
+
+
+
+
+
+
+
+
+
+
+
+(1)
+
+VIN
+
+
+
+VAINx
+
+
+
+VCM
+
+
+
+(3)
+
+VREF
+
+
+
+VREFNx
+
+
+
+VREFPx
+
+
+
+
+
+fCLK
+
+
+
+
+
+
+
+
+
+
+
+TA
+
+
+
+AVDD  AVSS AVSS  DGND AVDD  DGND AVSS  DGND DVDD  DGND
+VIN = VAINP ­ VAINN (2)  PGA = 1  4  PGA = 1  128  PGA = 1  4  PGA = 1  128
+VREF = VREFPx ­ VREFNx
+
+
+2.3 -0.1 2.3 -2.75 2.3
+
+
+0 2.5 -2.5
+
+
+5.5 0.1 2.75 -2.3 5.5
+
+­VREF /  AVSS ­ 0.1
+
+VREF /  AVDD + 0.1
+
+ PGA 
+
+AVSS ­ 0.1
+
+AVDD + 0.1
+
+ PGA 
+
+0.75 AVSS ­ 0.1 VREFNx + 0.75
+0.5 40%
+DGND
+-40
+
+2.5
+
+AVDD ­ AVSS
+
+VREFPx ­ 0.75
+
+AVDD + 0.1
+
+4.096
+
+4.5 60%
+
+DVDD
+
+125
+
+(1) AINP  AINN  PGA AINx   PGA  PGA  12  4
+ PGA 
+(2)   PGA  ±[(AVDD ­ AVSS) ­ 0.4V] / 
+(3) REFPx  REFNx 
+
+
+V V V V V V
+V V V MHz
+V °C
+
+6.4 
+
+(1)
+
+RJA
+
+
+
+RJC(top) 
+
+RJB
+
+
+
+JT
+
+
+
+JB
+
+
+
+RJC(bot) 
+
+(1)  IC  
+
+ADS1220
+
+VQFN (RVA)
+
+TSSOP (PW)
+
+16 
+
+16 
+
+43.4
+
+99.5
+
+47.3
+
+35.2
+
+18.4
+
+44.3
+
+0.6
+
+2.4
+
+18.4
+
+43.8
+
+2.0
+
+
+
+
+°C/W °C/W °C/W °C/W °C/W °C/W
+
+6 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+6.5 
+
+TA = ­40°C  +125°C TA = 25°C AVDD = 3.3VAVSS = 0VDVDD = 3.3V PGADR = 20SPS  VREF = 2.5V
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+ 
+
+ 
+
+ 
+
+DR
+
+
+
+ 
+
+24 2045901753306001000 511.2522.54482.5150250
+
+ SPS
+
+Turbo 
+
+409018035066012002000
+
+
+
+INL
+
+
+
+VIO
+
+
+
+   
+
+NMRR
+
+(1)
+
+CMRR 
+
+PSRR
+
+
+
+  (1) 
+
+ = 1  128VCM = 0.5AVDD(1)  PGA = 1  4  = 1TA = 25°C  = 2  128  PGA = 1  4  = 1  128TA = ­40°C  +85°C(1)  = 1  128   PGA = 1  4  = 1  128TA = 25°C  PGA = 1  4  = 1  128(1) 50Hz ±3%DR = 20SPS50/60  = 10b 60Hz ±3%DR = 20SPS50/60  = 11b 50Hz  60Hz ±3%DR = 20SPS 50/60  = 01b  = 1 fCM = 50HzDR = 2000SPS(1) fCM = 60HzDR = 2000SPS(1) AVDD VCM = 0.5AVDD = 1 DVDD VCM = 0.5AVDD = 1(1)
+TA = 25°C
+1000 
+
+
+
+-15
+
+±6
+
+±4
+
+-30
+
+±4
+
+±4
+
+0.25
+
+0.08
+
+0.25
+
+±20
+
+±0.015%
+
+-0.1%
+
+±0.015%
+
+1
+
+1
+
+105
+
+105
+
+90
+
+90
+
+105
+
+95
+
+115
+
+95
+
+115
+
+80
+
+105
+
+100
+
+115
+
+2.045
+
+2.048 5
+110
+
+15 ppmFSR 30 µV
+0.3 µV/°C µV
+0.1% ppm/°C
+4 dB
+
+dB
+
+dB
+
+2.051 30
+
+V ppm/°C
+ppm
+
+ 
+ 
+ (IDAC)     
+
+REFP0 = VREFREFN0 = AVSS
+
+  IDAC IDAC  10µA   IDAC 10µA 
+
+±10
+
+nA
+
+-2%
+
+±1%
+
+2%
+
+105010025050010001500
+
+AVDD ­ 0.9
+
+-6%
+
+±1%
+
+6%
+
+±0.3%
+
+50
+
+µA V
+ppm/°C
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+
+
+7
+
+English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+TA = ­40°C  +125°C TA = 25°C AVDD = 3.3VAVSS = 0VDVDD = 3.3V PGADR = 20SPS  VREF = 2.5V
+
+
+    
+
+
+
+
+
+
+
+RON
+
+
+
+
+
+/
+
+VIH
+
+
+
+VIL
+
+
+
+VOH
+
+
+
+VOL
+
+
+
+IH
+
+
+
+IL
+
+
+
+
+
+IAVDD
+
+(2)
+
+IDVDD
+
+(2)
+
+PD
+
+(2)
+
+ IDAC  10µA 
+TA = 0°C  +75°C TA = -40°C  +125°C
+IOH = 3mA IOL = 3mA VIH = 5.5V VIL = DGND
+  PGA  = 1  16  = 32  = 64128  PGA  = 1  16  = 32  = 64128 Turbo  PGA Turbo  = 1  16 Turbo  = 32 Turbo  = 64128    Turbo   PGA  = 1  16 Turbo  = 1  16
+
+
+-0.5 -1
+0.7 DVDD DGND
+0.8 DVDD -10 -10
+
+ 10
+
+  ppm/°C
+
+14 0.03125
+±0.25 ±0.5
+0.0625
+
+ °C 0.5 °C 1 0.25 °C/V
+
+3.5
+
+5.5
+
+
+
+30 mA
+
+DVDD
+
+V
+
+0.3 DVDD
+
+V
+
+V
+
+0.2 DVDD
+
+V
+
+10 µA
+
+10 µA
+
+0.1
+
+3
+
+65
+
+95
+
+115
+
+135
+
+240
+
+340
+
+490 µA
+
+425
+
+510
+
+360
+
+540
+
+715
+
+890
+
+0.3
+
+5
+
+55
+
+µA
+
+75
+
+110
+
+95
+
+0.4
+
+1.4
+
+mW
+
+2.1
+
+(1) 
+(2)  IDAC   70µAturbo   IDAC  190µA IDAC 
+
+8 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+6.6 SPI 
+
+DVDD = 2.3V  5.5V
+
+td(CSSC) td(SCCS) tw(CSH) tc(SC) tw(SCH) tw(SCL) tsu(DI) th(DI)
+
+CS  SCLK (2)  SCLK  CS  CS  SCLK  SCLK  SCLK  SCLK  DIN  DIN  SCLK 
+SPI (1)
+
+ Turbo 
+
+ 50 25 50
+150 60 60 50 25
+
+
+14000 28000
+
+ ns ns ns ns ns ns ns ns
+tMOD
+
+(1)  SPI  tMOD = 1 / fMOD 4.096MHz  fMOD = 256kHz 512kHzturbo 
+(2)  CS 
+
+6.7 SPI 
+
+DVDD = 2.3V  5.5V
+
+tp(CSDO) tp(SCDO) tp(CSDOZ)
+
+
+ CS  DOUT 
+ SCLK  DOUT
+ CS  DOUT 
+
+ DOUT  = 20pF || 10k  DGND DOUT  = 20pF || 10k  DGND DOUT  = 20pF || 10k  DGND
+
+ 0
+
+
+
+ 50
+
+ ns
+
+50
+
+ns
+
+50
+
+ns
+
+6.8 
+
+CS
+
+ttd(CSSC)t
+
+ttc(SC)t
+
+SCLK
+
+tsu(DI)
+
+DIN
+
+
+
+th(DI)
+
+tw(SCH)
+
+tw(CSH) ttd(SCCS)t tw(SCL)
+
+ 6-1. 
+
+CS
+
+SCLK
+
+Hi-Z DOUT/DRDY
+
+tp(CSDO)
+
+
+
+tp(SCDO)
+
+ 6-2. 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+tp(CSDOZ) Hi-Z
+
+
+
+9
+
+English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+6.9 
+TA = 25°CAVDD = 3.3VAVSS = 0V VREF = 2.5V  PGA
+
+www.ti.com.cn
+
+40 Gain = 1
+
+Gain = 128
+
+30
+
+PGA Disabled
+
+20
+
+40 Gain = 1
+
+Gain = 128
+
+30
+
+PGA Disabled
+
+20
+
+Offset Voltage (µV)
+
+Offset Voltage (µV)
+
+10
+
+10
+
+0
+
+0
+
+±10 ±40 ±20
+
+0 20 40 60 Temperature (C)
+AVDD = 3.3V
+
+80 100 120
+C017
+
+ 6-3. 
+
+500 Gain = 1
+
+Gain = 128
+
+400
+
+PGA Disabled
+
+300
+
+±10 ±40 ±20
+
+0 20 40 60 Temperature (C)
+AVDD = 5.0V
+
+80 100 120
+C018
+
+ 6-4. 
+
+500 Gain = 1
+
+Gain = 128
+
+400
+
+PGA Disabled
+
+300
+
+Gain Error (ppm of FS)
+
+Gain Error (ppm of FS)
+
+200
+
+200
+
+100
+
+100
+
+INL (ppm of FS)
+
+0 ±40 ±20
+
+0 20 40 60 Temperature (C)
+AVDD = 3.3V
+
+80 100 120
+C019
+
+ 6-5. 
+
+15
+
+Gain = 1
+
+Gain = 32
+
+10
+
+PGA Disabled
+
+5
+
+0
+
+±5
+
+±10
+
+±15 ±100 ±75 ±50 ±25 0
+
+25 50 75 100
+
+VIN (% of FS)
+
+C025
+
+AVDD = 3.3V 2.5V 
+
+ 6-7. 
+
+INL (ppm of FS)
+
+0 ±40 ±20
+
+0 20 40 60 Temperature (C)
+AVDD = 5.0V
+
+80 100 120
+C020
+
+ 6-6. 
+
+15
+
+Gain = 1
+
+Gain = 32
+
+10
+
+PGA Disabled
+
+5
+
+0
+
+±5
+
+±10
+
+±15 ±100 ±75 ±50 ±25 0
+
+25 50 75 100
+
+VIN (% of FS)
+
+C029
+
+AVDD = 5.0V 2.5V 
+
+ 6-8. 
+
+10 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+6.9  
+TA = 25°CAVDD = 3.3VAVSS = 0V VREF = 2.5V  PGA
+
+INL (ppm of FS) INL (ppm of FS)
+
+Counts
+
+20
+
+Gain = 1
+
+15
+
+Gain = 32
+
+PGA Disabled
+
+10
+
+5
+
+0
+
+±5
+
+±10
+
+±15
+
+±20 ±100 ±75 ±50 ±25 0
+
+25 50 75 100
+
+VIN (% of FS)
+
+C043
+
+AVDD = 3.3V
+
+ 6-9. 
+1000
+
+800
+
+600
+
+400
+
+200
+
+0
+
+2.045 2.046 2.047 2.048 2.049 2.050 2.051
+
+Initial Reference Voltage (V)
+
+C042
+
+TA = 25°C 5490 
+
+ 6-11. 
+
+1.00
+
+0.75
+
+0.50
+
+0.25
+
+0.00
+
+±0.25
+
+±0.50
+
+±0.75
+
+±1.00 ±40 ±20 0
+
+20 40 60 80
+
+Temperature (C)
+
+DVDD = 3.3V
+
+100
+
+120
+C002
+
+ 6-13. 
+
+Reference Voltage (V)
+
+20
+
+Gain = 1
+
+15
+
+Gain = 32
+
+PGA Disabled 10
+
+5
+
+0
+
+±5
+
+±10
+
+±15
+
+±20 ±100 ±75 ±50 ±25 0
+
+25 50 75 100
+
+VIN (% of FS)
+
+C044
+
+AVDD = 5.0V
+
+ 6-10. 
+
+2.051 2.050
+
+AVDD = 3.3 V AVDD = 5.0 V
+
+2.049
+
+2.048
+
+2.047
+
+2.046
+
+2.045 ±40 ±20 0
+
+20 40 60 Temperature (C)
+
+80 100 120
+C021
+
+ 6-12. 
+
+0 ±20 ±40 ±60 ±80 ±100 ±120 ±140 ±160
+0.1
+
+Gain = 1 Gain = 128
+
+1
+
+10
+
+100
+
+Frequency (kHz)
+
+1000
+C016
+
+ 6-14. AVDD 
+
+Frequency Error (%) PSRR (dB)
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 11 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+6.9  
+TA = 25°CAVDD = 3.3VAVSS = 0V VREF = 2.5V  PGA
+
+www.ti.com.cn
+
+Absolute Input Current (nA)
+
+Absolute Input Current (nA)
+
+15 AIN0
+
+AIN1
+
+10
+
+AIN2
+
+AIN3 5
+
+0
+
+±5
+
+±10
+
+±15
+
+0.5
+
+1.0
+
+1.5
+
+2.0
+
+2.5
+
+3.0
+
+Absolute Input Voltage V(AINx) (V)
+
+C030
+
+AVDD = 3.3V PGATA = ­40°C
+
+ 6-15. 
+
+20
+
+AIN0
+
+AIN1
+
+10
+
+AIN2
+
+AIN3 0
+
+±10
+
+±20
+
+±30
+
+±40
+
+±50
+
+0.5
+
+1.0
+
+1.5
+
+2.0
+
+2.5
+
+3.0
+
+Absolute Input Voltage V(AINx) (V)
+
+C032
+
+AVDD = 3.3V PGATA = 85°C
+
+ 6-17. 
+
+40 Ta = ±40C
+
+Ta = 25°C
+
+20
+
+Ta = 85°C
+
+Ta = 125°C
+
+0
+
+Absolute Input Current (nA)
+
+Absolute Input Current (nA)
+
+15 AIN0
+
+AIN1
+
+10
+
+AIN2
+
+AIN3 5
+
+0
+
+±5
+
+±10
+
+±15
+
+0.5
+
+1.0
+
+1.5
+
+2.0
+
+2.5
+
+3.0
+
+Absolute Input Voltage V(AINx) (V)
+
+C031
+
+AVDD = 3.3V PGATA = 25°C
+
+ 6-16. 
+
+100
+
+AIN0
+
+50
+
+AIN1 AIN2
+
+AIN3 0
+
+±50
+
+±100
+
+±150
+
+±200
+
+±250
+
+0.5
+
+1.0
+
+1.5
+
+2.0
+
+2.5
+
+3.0
+
+Absolute Input Voltage V(AINx) (V)
+
+C033
+
+AVDD = 3.3V PGATA = 125°C
+
+ 6-18. 
+
+40 Ta = ±40C
+
+Ta = 25°C
+
+20
+
+Ta = 85°C
+
+Ta = 125°C
+
+0
+
+Differential Input Current (nA)
+
+Differential Input Current (nA)
+
+±20
+
+±20
+
+±40
+
+±40
+
+±60 ±2.0 ±1.5 ±1.0 ±0.5 0.0 0.5 1.0 1.5 2.0
+
+Differential Input Voltage VIN (V)
+
+C038
+
+AVDD = 3.3V PGAAINP = AIN0AINN = AIN1
+
+ 6-19. 
+
+±60 ±2.0 ±1.5 ±1.0 ±0.5 0.0 0.5 1.0 1.5 2.0
+
+Differential Input Voltage VIN (V)
+
+C039
+
+AVDD = 3.3V PGAAINP = AIN3AINN = AIN2
+
+ 6-20. 
+
+12 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+6.9  
+TA = 25°CAVDD = 3.3VAVSS = 0V VREF = 2.5V  PGA
+
+Absolute Input Current (nA)
+
+Absolute Input Current (nA)
+
+15 AIN0
+
+AIN1
+
+10
+
+AIN2
+
+AIN3 5
+
+0
+
+±5
+
+±10
+
+±15
+
+0.5
+
+1.0
+
+1.5
+
+2.0
+
+2.5
+
+3.0
+
+Absolute Input Voltage V(AINx) (V)
+
+C034
+
+AVDD = 3.3V PGATA = ­40°C
+
+ 6-21. 
+
+20
+
+AIN0
+
+10
+
+AIN1 AIN2
+
+AIN3 0
+
+±10
+
+±20
+
+±30
+
+±40
+
+±50
+
+0.5
+
+1.0
+
+1.5
+
+2.0
+
+2.5
+
+3.0
+
+Absolute Input Voltage V(AINx) (V)
+
+C036
+
+AVDD = 3.3V PGATA = 85°C
+
+ 6-23. 
+
+40 Ta = ±40C
+
+Ta = 25°C
+
+20
+
+Ta = 85°C
+
+Ta = 125°C
+
+0
+
+Absolute Input Current (nA)
+
+Absolute Input Current (nA)
+
+15 AIN0
+
+AIN1
+
+10
+
+AIN2
+
+AIN3 5
+
+0
+
+±5
+
+±10
+
+±15
+
+0.5
+
+1.0
+
+1.5
+
+2.0
+
+2.5
+
+3.0
+
+Absolute Input Voltage V(AINx) (V)
+
+C035
+
+AVDD = 3.3V PGATA = 25°C
+
+ 6-22. 
+
+100
+
+AIN0
+
+AIN1
+
+50
+
+AIN2
+
+AIN3 0
+
+±50
+
+±100
+
+±150
+
+±200
+
+±250
+
+0.5
+
+1.0
+
+1.5
+
+2.0
+
+2.5
+
+3.0
+
+Absolute Input Voltage V(AINx) (V)
+
+C037
+
+AVDD = 3.3V PGATA = 125°C
+
+ 6-24. 
+
+40 Ta = ±40C
+
+Ta = 25°C
+
+20
+
+Ta = 85°C
+
+Ta = 125°C
+
+0
+
+Differential Input Current (nA)
+
+Differential Input Current (nA)
+
+±20
+
+±20
+
+±40
+
+±40
+
+±60 ±2.0 ±1.5 ±1.0 ±0.5 0.0 0.5 1.0 1.5 2.0
+
+Differential Input Voltage VIN (V)
+
+C040
+
+AVDD = 3.3V PGAAINP = AIN0AINN = AIN1
+
+ 6-25. 
+
+±60 ±2.0 ±1.5 ±1.0 ±0.5 0.0 0.5 1.0 1.5 2.0
+
+Differential Input Voltage VIN (V)
+
+C041
+
+AVDD = 3.3V PGAAINP = AIN3AINN = AIN2
+
+ 6-26. 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 13 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+6.9  
+TA = 25°CAVDD = 3.3VAVSS = 0V VREF = 2.5V  PGA
+
+www.ti.com.cn
+
+IDAC Matching Error (%)
+
+6 IDAC = 1000 µA
+
+4
+
+IDAC = 500 µA
+
+IDAC = 100 µA
+
+2
+
+IDAC Error (%)
+
+0
+
+±2
+
+±4
+
+±6
+
+0.5
+
+0.6
+
+0.7
+
+0.8
+
+0.9
+
+1.0
+
+Compliance Voltage (V)
+
+C006
+
+ 6-27. IDAC 
+
+1.00 IDAC = 1000 µA
+
+0.75
+
+IDAC = 500 µA
+
+0.50
+
+IDAC = 100 µA
+
+0.25
+
+0.00
+
+±0.25
+
+±0.50
+
+±0.75
+
+±1.00 ±40 ±20 0
+
+20 40 60 Temperature (C)
+
+80 100 120
+C007
+
+ 6-29. IDAC 
+1000
+
+800
+
+600
+
+400
+
+200
+0 ±40
+
+Gain = 64, 128 Gain = 1 to 16 PGA Disabled
+
+±20 0 20 40 60 80 100 120
+
+Temperature (C)
+
+C012
+
+AVDD = 3.3Vturbo 
+
+ 6-31. IAVDD 
+
+IAVDD (µA)
+
+IAVDD (µA)
+
+Absolute IDAC Error (%)
+
+6
+
+4
+
+2
+
+0
+
+±2
+
+±4
+
+±6 ±40 ±20 0
+
+20 40 60 80 100 120
+
+Temperature (C)
+
+C005
+
+ 6-28. IDAC 
+
+600
+
+500
+
+400
+
+300
+
+200
+100
+0 ±40
+
+Gain = 64, 128 Gain = 1 to 16 PGA Disabled
+
+±20 0 20 40 60 80 100 120
+
+Temperature (C)
+
+C011
+
+AVDD = 3.3V
+
+ 6-30. IAVDD 
+150
+
+125
+
+100
+
+75
+
+50
+
+Gain = 64, 128
+
+25
+
+Gain = 1 to 16
+
+0 ±40 ±20 0
+
+20 40 60 Temperature (C)
+
+PGA Disabled 80 100 120
+C013
+
+AVDD = 3.3V
+
+ 6-32. IAVDD 
+
+IAVDD (µA)
+
+14 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+6.9  
+TA = 25°CAVDD = 3.3VAVSS = 0V VREF = 2.5V  PGA
+
+IAVDD (µA)
+
+IDVDD (µA)
+
+600
+
+120
+
+500
+
+100
+
+400
+
+80
+
+IDVDD (µA)
+
+300
+
+60
+
+200
+100
+0 2.5
+
+Gain = 64, 128 Gain = 1 to 16 PGA Disabled
+
+3.0
+
+3.5
+
+4.0
+
+4.5
+
+5.0
+
+5.5
+
+AVDD (V)
+
+C004
+
+
+
+40
+
+Turbo Mode
+
+20
+
+Normal Mode
+
+Duty-Cycle Mode 0
+
+2.5
+
+3.0
+
+3.5
+
+4.0
+
+4.5
+
+5.0
+
+5.5
+
+DVDD (V)
+
+C010
+
+ 6-33. IAVDD  AVDD 
+120
+
+100
+
+80
+
+60
+
+40
+20
+0 ±40 ±20
+
+Turbo Mode Normal Mode Duty-Cycle Mode
+
+0 20 40 60 Temperature (C)
+DVDD = 3.3V
+
+80 100 120
+C014
+
+Temperature Error (C)
+
+ 6-34. IDVDD  DVDD 
+
+1.00 Mean + 61
+
+0.75
+
+Mean
+
+0.50
+
+Mean - 61
+
+0.25
+
+0.00
+
+±0.25
+
+±0.50
+
+±0.75
+
+±1.00 ±40 ±20 0
+
+20 40 60 80 Temperature (C)
+
+100
+
+120
+C015
+
+ 6-35. IDVDD 
+6
+
+ 6-36. 
+
+5
+
+4
+
+RON (
+
+3
+
+2
+1
+0 ±40 ±20 0
+
+20 40 60 Temperature (C)
+
+AVDD = 2.3 V AVDD = 3.3 V AVDD = 5.0 V 80 100 120
+C001
+
+ 6-37.  RON 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 15 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+7 
+7.1 
+- ()  (ADC)  ADC    (OSR) OSR  ADC   
+ 7-1  7-8  TA = 25°C  2.048V   0.75  7-1 7-3 7-5  7-7  VRMS µVPP   7-2 7-4 7-6  7-8  1  VRMS   2 
+ REF5020 7-1 7-3 7-5  7-7  2.048V  1  2 
+
+Effective Resolution = ln [2 × VREF / (Gain × VRMS-Noise)] / ln(2)
+
+Noise-Free Resolution = ln [2 × VREF / (Gain × VPP-Noise)] / ln(2)
+
+ 7-1.  VRMS  (VPP) AVDD = 3.3VAVSS = 0V = 2.048V
+
+
+
+ PGA
+
+(SPS)
+
+1
+
+2
+
+4
+
+8
+
+16
+
+32
+
+64
+
+20
+
+3.71 (13.67) 1.54 (5.37)
+
+1.15 (4.15) 0.80 (3.36) 0.35 (1.16) 0.23 (0.73) 0.10 (0.35)
+
+45
+
+7.36 (29.54) 2.93 (13.06) 1.71 (9.28) 0.88 (4.06) 0.50 (2.26) 0.29 (1.49) 0.19 (0.82)
+
+90
+
+10.55 (47.36) 4.50 (20.75) 2.43 (11.35) 1.51 (6.65) 0.65 (3.62) 0.42 (2.14) 0.27 (1.22)
+
+175
+
+11.90 (63.72) 6.45 (34.06) 3.26 (17.76) 1.82 (11.20) 1.01 (5.13) 0.57 (3.09) 0.34 (2.14)
+
+330 19.19 (106.93) 9.38 (50.78) 4.25 (26.25) 2.68 (14.13) 1.45 (7.52) 0.79 (4.66) 0.50 (2.69)
+
+600 24.78 (151.61) 13.35 (72.27) 6.68 (39.43) 3.66 (19.26) 2.10 (12.77) 1.14 (6.87) 0.70 (4.76)
+
+1000 37.53 (227.29) 18.87 (122.68) 9.53 (58.53) 5.37 (31.52) 2.95 (18.08) 1.65 (10.71) 1.03 (6.52)
+
+(1) (2)
+128 0.09 (0.41) 0.12 (0.51) 0.18 (0.85) 0.26 (1.60) 0.34 (1.99) 0.55 (3.34) 0.70 (4.01)
+
+ (SPS) 20 45 90 175 330 600 1000
+
+ 7-2.  RMS  AVDD = 3.3VAVSS = 0V = 2.048V
+
+ PGA
+
+1
+
+2
+
+4
+
+8
+
+16
+
+32
+
+64
+
+20.08 (18.19) 20.34 (18.54) 19.76 (17.91) 19.28 (17.22) 19.48 (17.75) 19.10 (17.42) 19.33 (17.49)
+
+19.09 (17.08) 19.42 (17.26) 19.19 (16.75) 19.15 (16.94) 18.95 (16.79) 18.74 (16.39) 18.38 (16.25)
+
+18.57 (16.40) 18.80 (16.59) 18.68 (16.46) 18.37 (16.23) 18.60 (16.11) 18.20 (15.87) 17.87 (15.67)
+
+18.39 (15.97) 18.28 (15.88) 18.26 (15.82) 18.10 (15.48) 17.96 (15.61) 17.78 (15.34) 17.53 (14.87)
+
+17.70 (15.23) 17.74 (15.30) 17.88 (15.25) 17.54 (15.15) 17.43 (15.05) 17.30 (14.74) 16.96 (14.54)
+
+17.33 (14.72) 17.23 (14.79) 17.23 (14.66) 17.09 (14.70) 16.89 (14.29) 16.77 (14.18) 16.48 (13.72)
+
+16.74 (14.14) 16.73 (14.03) 16.71 (14.09) 16.54 (13.99) 16.41 (13.79) 16.25 (13.54) 15.92 (13.26)
+
+128 18.49 (16.26) 18.00 (15.49) 17.44 (15.20) 16.91 (14.29) 16.50 (13.97) 15.83 (13.23) 15.49 (12.96)
+
+16 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+ (SPS) 20 45 90 175 330 600 1000
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+ 7-3.  PGA  VRMS  (VPP) AVDD = 3.3VAVSS = 0V = 2.048V
+
+ PGA
+
+1
+
+2
+
+4
+
+3.89 (13.43)
+
+1.85 (6.84)
+
+1.26 (3.91)
+
+6.97 (31.98)
+
+2.94 (12.94)
+
+1.41 (5.62)
+
+8.50 (42.48)
+
+4.49 (18.92)
+
+2.07 (9.95)
+
+12.99 (65.92)
+
+6.24 (35.40)
+
+3.04 (18.92)
+
+18.18 (94.24)
+
+8.12 (50.17)
+
+4.71 (28.75)
+
+25.29 (138.67)
+
+12.77 (78.13)
+
+6.27 (39.79)
+
+38.04 (260.50)
+
+18.40 (120.97)
+
+9.48 (63.72)
+
+ 7-4.  PGA  RMS AVDD = 3.3VAVSS = 0V = 2.048V
+
+
+
+ PGA
+
+(SPS)
+
+1
+
+2
+
+4
+
+20
+
+20.01 (18.22)
+
+20.08 (18.19)
+
+19.63 (18.00)
+
+45
+
+19.61 (16.97)
+
+19.41 (17.27)
+
+19.47 (17.48)
+
+90
+
+18.88 (16.56)
+
+18.80 (16.72)
+
+18.91 (16.65)
+
+175
+
+18.27 (15.92)
+
+18.32 (15.82)
+
+18.36 (15.72)
+
+330
+
+17.78 (15.41)
+
+17.94 (15.32)
+
+17.73 (15.12)
+
+600
+
+17.31 (14.85)
+
+17.29 (14.68)
+
+17.32 (14.65)
+
+1000
+
+16.72 (13.94)
+
+16.76 (14.05)
+
+16.72 (13.97)
+
+ (SPS) 40 90 180 350 660 1200 2000
+
+ 7-5.  VRMS  (VPP) AVDD = 3.3VAVSS = 0VTurbo  = 2.048V
+
+ PGA
+
+1
+
+2
+
+4
+
+8
+
+16
+
+32
+
+64
+
+4.56 (24.17) 2.40 (11.35)
+
+1.22 (4.94)
+
+0.71 (2.84) 0.35 (1.60) 0.19 (0.85) 0.16 (0.71)
+
+5.74 (25.88) 2.97 (14.40) 1.47 (5.80) 1.13 (5.52) 0.50 (2.67) 0.32 (1.32) 0.23 (1.13)
+
+8.49 (46.88) 4.66 (21.36) 2.30 (12.88) 1.24 (7.23) 0.72 (4.82) 0.42 (2.57) 0.28 (1.47)
+
+13.42 (84.72) 5.86 (40.04) 3.39 (19.04) 1.88 (10.13) 1.05 (6.15) 0.64 (3.59) 0.43 (2.29)
+
+17.09 (120.36) 9.34 (47.36) 4.81 (27.83) 2.97 (17.36) 1.54 (10.21) 0.82 (4.43) 0.58 (3.67)
+
+25.71 (162.35) 12.31 (85.94) 6.81 (44.01) 3.72 (21.55) 2.09 (15.14) 1.23 (7.58) 0.80 (5.31)
+
+36.23 (265.14) 18.24 (127.32) 9.24 (65.43) 5.49 (37.02) 2.89 (18.89) 1.77 (12.00) 1.13 (7.60)
+
+128 0.09 (0.55) 0.15 (0.69) 0.24 (1.34) 0.28 (1.39) 0.41 (2.93) 0.57 (3.51) 0.82 (5.81)
+
+ (SPS) 40 90 180 350 660 1200 2000
+
+ 7-6.  RMS  AVDD = 3.3VAVSS = 0VTurbo  = 2.048V
+
+ PGA
+
+1
+
+2
+
+4
+
+8
+
+16
+
+32
+
+64
+
+19.78 (17.37) 19.71 (17.46) 19.68 (17.66) 19.45 (17.46) 19.47 (17.29) 19.37 (17.21) 18.65 (16.46)
+
+19.45 (17.27) 19.39 (17.12) 19.41 (17.43) 18.79 (16.50) 18.97 (16.55) 18.62 (16.57) 18.11 (15.80)
+
+18.88 (16.42) 18.75 (16.55) 18.76 (16.28) 18.65 (16.11) 18.43 (15.70) 18.23 (15.60) 17.79 (15.41)
+
+18.22 (15.56) 18.42 (15.64) 18.21 (15.71) 18.05 (15.62) 17.89 (15.35) 17.62 (15.12) 17.20 (14.77)
+
+17.87 (15.05) 17.74 (15.40) 17.70 (15.17) 17.39 (14.85) 17.34 (14.61) 17.25 (14.82) 16.75 (14.09)
+
+17.28 (14.62) 17.34 (14.54) 17.20 (14.51) 17.07 (14.54) 16.90 (14.05) 16.67 (14.04) 16.28 (13.56)
+
+16.79 (13.92) 16.78 (13.97) 16.76 (13.93) 16.51 (13.76) 16.44 (13.73) 16.14 (13.38) 15.79 (13.04)
+
+128 18.40 (15.83) 17.75 (15.49) 17.05 (14.54) 16.78 (14.49) 16.25 (13.42) 15.77 (13.15) 15.25 (12.43)
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 17 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+ (SPS) 40 90 180 350 660 1200 2000
+
+ 7-7.  PGA  VRMS  (VPP) AVDD = 3.3VAVSS = 0VTurbo  = 2.048V
+
+ PGA
+
+1
+
+2
+
+4
+
+4.22 (22.46)
+
+2.30 (10.74)
+
+0.93 (3.91)
+
+6.57 (31.01)
+
+3.53 (14.28)
+
+1.59 (6.84)
+
+8.41 (55.66)
+
+4.30 (22.09)
+
+2.31 (14.59)
+
+12.68 (75.20)
+
+6.02 (34.18)
+
+3.22 (17.64)
+
+17.81 (111.08)
+
+9.06 (56.76)
+
+4.24 (27.47)
+
+25.43 (176.03)
+
+12.70 (89.23)
+
+6.28 (40.95)
+
+36.11 (250.98)
+
+17.30 (131.35)
+
+8.77 (68.18)
+
+ 7-8.  PGA  RMS AVDD = 3.3VAVSS = 0VTurbo  = 2.048V
+
+
+
+ PGA
+
+(SPS)
+
+1
+
+2
+
+4
+
+40
+
+19.89 (17.48)
+
+19.76 (17.54)
+
+20.07 (18.00)
+
+90
+
+19.25 (17.01)
+
+19.15 (17.13)
+
+19.29 (17.19)
+
+180
+
+18.89 (16.17)
+
+18.86 (16.50)
+
+18.76 (16.10)
+
+350
+
+18.30 (15.73)
+
+18.38 (15.87)
+
+18.28 (15.83)
+
+660
+
+17.81 (15.17)
+
+17.79 (15.14)
+
+17.88 (15.19)
+
+1200
+
+17.30 (14.51)
+
+17.30 (14.49)
+
+17.31 (14.61)
+
+2000
+
+16.79 (13.99)
+
+16.85 (13.93)
+
+16.83 (13.87)
+
+18 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+8  8.1 
+
+ADS1220 24   ADC 
+  ADC  (PGA)  (IDAC)  1 SPI 
+
+ADS1220 ADC  VIN AINP  AINN    
+ADC   ADC   
+8.2 
+
+AIN0/REFP1
+
+AVDD
+10¡A to
+1.5mA
+
+2.048V Reference
+
+REFP0 REFN0
+
+DVDD
+
+Reference MUX
+
+ADS1220
+
+AIN1 AIN2 AIN3/REFN1
+
+MUX
+
+AINP AINN
+
+PGA
+
+Precision Temperature
+Sensor
+
+24-Bit
+¢ ADC
+Low-Drift Oscillator
+
+Digital Filter and SPI
+Interface
+
+CS SCLK DIN DOUT/DRDY DRDY
+
+AVSS
+
+CLK
+
+DGND
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 19 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+8.3 
+8.3.1 
+ 8-1   MUX[3:0] ADC  (AINN)  AVSS (AVDD ­ AVSS) / 4   (VREFPx ­ VREFNx) / 4  ADC   (AINx) REFP0REFN0
+
+AVDD
+
+AVDD IDAC1
+
+AVDD IDAC2
+
+AVSS
+
+System Monitors (V(REFPx) ­ V(REFNx)) / 4 (AVDD ­ AVSS) / 4
+(AVDD + AVSS) / 2
+
+AIN0/REFP1
+
+AVDD
+
+AIN1
+
+AVDD
+
+AVSS AVSS
+
+AVDD Burnout Current Source (10µA)
+
+AIN2
+
+AVDD
+
+AIN3/REFN1
+
+AVDD
+
+REFP0
+
+AVDD
+
+REFN0
+
+AVSS AVSS AVSS
+
+AINP AINN
+
+PGA
+
+To ADC
+
+AVSS
+
+Burnout Current Source (10µA) AVSS
+
+ 8-1. 
+
+ AVDD  AVSS  (ESD)  ESD   3 
+
+AVSS ­ 0.3V < V(AINx) < AVDD + 0.3V
+
+(3)
+
+ 
+
+20 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+8.3.2  PGA
+
+1248163264  128 GAIN[2:0]   (PGA)   8-1 
+
+ 1 2 4 8 16 32 64
+128
+
+ 8-1. 
+PGA  1 1 1 2 4 8 16 32
+
+ 1 2 4 4 4 4 4 4
+
+PGA A1  A2 PGA PGA   (EMI)  8-2  PGA 
+
+200¡
+
+AINP
+
++
+
+25pF
+
+A1
+
+RF
+
+VIN
+
+RG
+
+RF
+
+OUTP OUTN
+
+VOUT = Gain × VIN
+
+200 AINN
+
+25pF
+
+A2
++
+
+ 8-2.  PGA 
+
+VIN  VIN = (VAINP ­ VAINN)PGA  4 
+
+Gain = 1 + 2 × RF / RG
+
+(4)
+
+ RG PGA  (FSR)   5 
+
+FSR = ±VREF / Gain
+
+(5)
+
+ 8-2  2.048V 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 21 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+ 8-2. PGA 
+
+
+
+FSR
+
+1
+
+±2.048V
+
+2
+
+±1.024V
+
+4
+
+±0.512V
+
+8
+
+±0.256V
+
+16
+
+±0.128V
+
+32
+
+±0.064V
+
+64
+
+±0.032V
+
+128
+
+±0.016V
+
+www.ti.com.cn
+
+8.3.2.1 PGA 
+ PGA 
+ 8-2 A1  A2AVSS  AVDD200mV  OUTP  OUTN  200mV   6
+
+AVSS + 0.2V  VOUTN, VOUTP  AVDD ­ 0.2V
+
+(6)
+
+ PGA  6  PGA AINP  AINN PGA  PGA  8-3 
+
+AINP ½ VIN
+
++ A1
+RF
+
+OUTP
+
+VCM = ½ (V(AINP) + V(AINN))
+
+RG ½ VIN
+
+AINN
+
+RF
+A2
++
+
+½ Gain·VIN ½ Gain·VIN OUTN
+
+ 8-3. PGA 
+
+ 7 
+
+VCM = ½ (VAINP + VAINN) = ½ (VOUTP + VOUTN)
+
+(7)
+
+22 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+PGA AINP  AINN 8  9
+
+VAINP = VCM + ½ VIN
+
+(8)
+
+VAINN = VCM ­ ½ VIN
+
+(9)
+
+VOUTP  VOUTN 10  11  VOUTP = VCM + ½ Gain × VIN VOUTN = VCM ­ ½ Gain × VIN
+
+(10) (11)
+
+ A1  A2  6 10  11   12  13 
+
+VCMMIN  AVSS + 0.2V + ½ Gain × VINMAX VCMMAX  AVDD ­ 0.2V ­ ½ Gain × VINMAX
+
+(12) (13)
+
+ (VINMAX)VINMAX  FS 
+ 12  PGA  VCM  14
+
+VCMMIN  AVSS + ¼ (AVDD ­ AVSS)
+
+(14)
+
+ 8-4  8-5  AVDD = 3.3VAVSS = 0V  1  16 
+
+VCM Range (V) VCM Range (V)
+
+3.30
+
+2.75
+
+2.20
+
+1.65 AVDD / 4
+1.10
+
+0.55
+
+0.00
+
+0.0
+
+0.5
+
+1.0
+
+1.5
+
+2.0
+
+2.5
+
+3.0
+
+VIN (V)
+
+C009
+
+AVDD = 3.3V
+
+ 8-4. 
+
+3.30
+
+2.75
+
+2.20
+
+1.65 AVDD / 4
+1.10
+
+0.55
+
+0.00 0.00 0.03 0.06 0.09 0.12 0.15 0.18
+
+VIN (V)
+
+C008
+
+AVDD = 3.3V
+
+ 8-5. 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 23 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+ 12  14 AVDD = 3.3V AVSS = 0V = 16 VREF = 2.5V VIN = (VAINP ­ VAINN)  FSR = ±2.5V / 16 = ±0.156V   12  14  VCM  1.45V  VCM  1.85V
+ VIN (MAX) = ±0.1V  VCM  1.0V  VCM  2.3V
+AINPAINN (VAINP + VAINN) / 2  ±50mV  1.0V  2.3V  8-6  VOUTN  0.2V (VCM)   (VIN)  VOUTN  0.2V  A2 
+
+V(AINP) = 1.05 V 50 mV
+
++ A1
+RF
+
+V(OUTP) = 1.8 V
+
+VCM = 1.0 V
+
+RF/7.5 50 mV
+
+V(AINN) = 0.95 V
+
+RF
+A2
++
+
+800 mV 800 mV V(OUTN) = 0.2 V
+
+ 8-6. VCM 
+RTD  RTD  0V   0.95V  2.25V   VINMAX = 100mV  0V  VIN  VINMAX  VAINN  VCM  VAINN + ½ VINMAX   VINMAX 
+
+24 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+ 8-7  8-8 
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+1.0 V 0V
+
+AINP
+
+VCM
+
+AINN
+
+100 mV
+
+ 8-7. 
+
+VCM 1.0 V
+
+AINP AINN
+
+100 mV
+
+0V
+ 8-8. 
+
+
+ PGA  12  14 · VCMMIN  AVSS + ¼ (AVDD ­ AVSS) · VCMMIN  AVSS + 0.2V + ½  × VINMAX · VCMMAX  AVDD ­ 0.2V ­ ½  × VINMAX
+8.3.2.2  PGA
+ 12  4  PGA_BYPASS  PGA PGA   12  14  VCM  PGA  AVSS ­ 0.1V  VAINxVCM  AVDD + 0.1V
+ AVSS AINP = VINAINN = AVSS PGA  AVSS  AVSS MUX[3:0]  1000b  1011b  PGA_BYPASS  4  PGA
+ PGA  12  4  PGA   6-21  6-26
+ 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 25 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+8.3.3 
+
+ 2.048V  REFP0REFN0  REFP1REFN1 (AVDD ­ AVSS) 
+
+ (VREF[1:0])   25µs 
+
+REFP0  REFN0  REFP1  REFN1   AIN0  AIN3   
+
+
+
+8.3.4 
+
+ CLK  CLK  DGND CLK  CLK  ADS1220  RESET 
+
+8.3.5 
+
+ADS1220    (PCM) 
+ fMOD = fCLK / 16 turbo  fMOD = fCLK / 8 fCLK   8-3  4.096MHz 
+
+ 8-3.  (1)
+
+
+
+fMOD
+
+
+
+256kHz
+
+
+
+256kHz
+
+Turbo 
+
+512kHz
+
+(1)  4.096MHz 
+
+26 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+8.3.6 
+ (FIR)   5SPS  20SPS   50/60[1:0]  50Hz  60Hz  50Hz  60Hz 8-9  8-22   4.096MHz 
+ 4.096MHz  20Hz 2.048MHz  10Hz  
+
+0
+
+0
+
+±40
+
+±40
+
+Magnitude (dB)
+
+Magnitude (dB)
+
+±80
+
+±80
+
+±120
+
+±120
+
+±160
+
+±160
+
+±200 0 20 40 60 80 100 120 140 160 180 200
+
+Frequency (Hz)
+
+C049
+
+ 50Hz  60Hz50/60[1:0] = 01b
+
+ 8-9.  (DR = 20SPS)
+
+±200 46 48 50 52 54 56 58 60 62 64
+
+Frequency (Hz)
+
+C050
+
+ 50Hz  60Hz50/60[1:0] = 01b
+
+ 8-10.  (DR = 20SPS)
+
+Magnitude (dB)
+
+0
+
+±40
+
+±80
+
+±120
+
+±160
+
+±200 0
+
+20 40 60 80 100 120 140 160 180 200
+
+Frequency (Hz)
+
+C045
+
+ 50Hz50/60[1:0]= 10b
+
+ 8-11.  (DR = 20SPS)
+
+Magnitude (dB)
+
+0
+
+±40
+
+±80
+
+±120
+
+±160
+
+±200 46 47 48 49 50 51 52 53 54
+
+Frequency (Hz)
+
+C046
+
+ 50Hz50/60[1:0]= 10b
+
+ 8-12.  (DR = 20SPS)
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 27 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+0
+
+±40
+
+Magnitude (dB)
+
+±80
+
+±120
+
+±160
+
+±200 0
+
+20 40 60 80 100 120 140 160 180 200
+
+Frequency (Hz)
+
+C047
+
+ 60Hz50/60[1:0]= 11b
+
+ 8-13.  (DR = 20SPS)
+0
+
+±20
+
+Magnitude (dB)
+
+±40
+
+±60
+
+±80 0
+
+20 40 60 80 100 120 140 160 180 200
+
+Frequency (Hz)
+
+C051
+
+50/60[1:0] = 00b
+
+ 8-15.  (DR = 20SPS)
+0
+
+±20
+
+Magnitude (dB)
+
+±40
+
+±60
+
+±80 0
+
+100 200 300 400 500 600 700 800 900 1000
+
+Frequency (Hz)
+
+C053
+
+ 8-17.  (DR = 90SPS)
+
+Magnitude (dB)
+
+Magnitude (dB)
+
+Magnitude (dB)
+
+www.ti.com.cn
+0
+
+±40
+
+±80
+
+±120
+
+±160
+
+±200 56 57 58 59 60 61 62 63 64
+
+Frequency (Hz)
+
+C048
+
+ 60Hz50/60[1:0]= 11b
+
+ 8-14.  (DR = 20SPS)
+0
+
+±20
+
+±40
+
+±60
+
+±80 0
+
+20 40 60 80 100 120 140 160 180 200
+
+Frequency (Hz)
+
+C052
+
+ 8-16.  (DR = 45SPS)
+0
+
+±20
+
+±40
+
+±60
+
+±80 0
+
+100 200 300 400 500 600 700 800 900 1000
+
+Frequency (Hz)
+
+C054
+
+ 8-18.  (DR = 175SPS)
+
+28 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+0
+
+±20
+
+Magnitude (dB)
+
+±40
+
+±60
+
+±80 0
+
+200 400 600 800 1000 1200 1400 1600 1800 2000
+
+Frequency (Hz)
+
+C055
+
+ 8-19.  (DR = 330SPS)
+
+0
+
+±20
+
+Magnitude (dB)
+
+±40
+
+±60
+
+±80 0 1 2 3 4 5 6 7 8 9 10
+
+Frequency (kHz)
+
+C057
+
+ 8-21.  (DR = 1kSPS)
+
+Magnitude (dB)
+
+Magnitude (dB)
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+0
+
+±20
+
+±40
+
+±60
+
+±80 0
+0
+
+500 1000 1500 2000 2500 3000 3500 4000
+
+Frequency (Hz)
+
+C056
+
+ 8-20.  (DR = 600SPS)
+
+±20
+
+±40
+
+±60
+
+±80 0 1 2 3 4 5 6 7 8 9 10
+
+Frequency (kHz)
+
+C058
+
+ 8-22.  (DR = 2kSPS)
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 29 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+8.3.7 
+
+ 8-4  t(CLK)  fCLK = 4.096MHz  4.096MHz
+
+ DRDY  DRDY  START/SYNC   SCLK  210 × tCLK 114 × tCLKturbo 
+ START/SYNC  SCLK  DRDY  tCLK 50µs 25µs turbo  START/SYNC  SCLK   SCLK  160kHz 320kHzturbo  START/SYNC  ADC 
+
+
+
+ (SPS)
+ 20 45 90 175 330 600
+1000 
+5 11.25 22.5
+44 82.5 150 250 TURBO  40 90 180 350 660 1200 2000
+
+­3dB  (Hz)
+13.1 20.0 39.6 77.8 150.1 279.0 483.8
+13.1 20.0 39.6 77.8 150.1 279.0 483.8
+17.1 39.9 79.2 155.6 300.3 558.1 967.6
+
+ 8-4. 
+
+204768 91120 46128 23664 12464 6896 4144
+823120 364560 184592 94736 49936 27664 16656
+102384 45560 23064 11832 6232 3448 2072
+
+ (tCLK)
+
+
+204850 91218 46226 23762 12562 6994 4242
+      
+102434 45618 23122 11890 6290 3506 2130
+
+ 20SPS  1/20Hz = 50ms 50Hz  60Hz   50Hz  60Hz  4.096MHz 
+8.3.8 
+ RTD  (IDAC) (IDAC[2:0])  10A50A100A250A500A1,000A  1,500A  (AINx) REFP0  REFN0
+
+30 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+ I1MUX[2:0]  I2MUX[2:0]  IDAC  IDAC  IDAC   (AVDD ­ 0.9V) IDAC   RTD   3  RTD 
+ IDAC[2:0]  IDAC IDAC  200µs  IDAC[2:0]  IDAC  IDACI1MUX[2:0]I2MUX[2:0]
+ IDAC[2:0]  000b  IDAC   POWERDOWN IDAC 
+ IDAC  IDAC[2:0]  000b  IDAC   (I1MUX[2:0] = I2MUX[2:0] = 000b)IDAC  I1MUX[2:0]  I2MUX[2:0]  000b 
+8.3.9 
+ AIN3/REFN1  AVSS    (PSW)  START/SYNC  POWERDOWN   PSW  1b PSW  0b  
+8.3.10 
+ 10µA  (BCS)  (AINP)  (AINN) 
+ AVDD AVSS  ±10%   RC  
+ ADC  
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 31 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+8.3.11 
+ MUX[3:0]   PGA  1
+ (MUX[3:0] = 1101b) (AVDD ­ AVSS) / 4 (VREF[1:0])   2.048V 
+ (MUX[3:0] = 1100b) (VREFPx ­ VREFNx) / 4REFPx  REFNx  (VREF[1:0]) 
+8.3.12 
+ PGA AINP  AINN (AVDD + AVSS) / 2   
+
+32 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+8.3.13 
+
+ADS1220  TS = 1b 
+ 0   14  24   (MSB)  14   14  LSB  0.03125°C 8-5 
+
+ (°C) 128
+127.96875 100 75 50 25 0.25
+0.03125 0
+-0.25 -25 -40
+
+ 8-5. 14 
+ 01 0000 0000 0000b 00 1111 1111 1111b 00 1100 1000 0000b 00 1001 0110 0000b 00 0110 0100 0000b 00 0011 0010 0000b 00 0000 0000 1000b 00 0000 0000 0001b 00 0000 0000 0000b 11 1111 1111 1000b 11 1100 1110 0000b 11 1011 0000 0000b
+
+ 1000h 0FFFh 0C80h 0960h 0640h 0320h 0008h 0001h 0000h 3FF8h 3CE0h 3B00h
+
+8.3.13.1 
+
+ 14  8-23   24  14 14  MSB 0b 1b   14  LSB  0.03125°C  14  1b LSB   ­0.03125°C
+1. 0960h0960h × 0.03125°C = 2,400 × 0.03125°C = 75°C
+2. 3CE0h 1b 3CE0h  0320h0320h × (­0.03125°C) = 800 × (­0.03125°C) = ­25°C
+
+24-Bit Data From Temperature Sensor Measurement (Two's Complement)
+
+DATA MSB
+
+DATA MID
+
+DATA LSB
+
+0 0 0 0 1 1 0 0 1 0 0 0 0 0XXXXXXXXXX
+
+14-Bit Temperature Sensor Data
+ 8-23. 24  14 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 33 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+8.4 
+8.4.1 
+ 50µs   DRDY  DRDY   ADS1220 
+8.4.2 
+ CM  
+8.4.2.1 
+ START/SYNC     START/SYNC  
+8.4.2.2 
+ 
+ CM  1b START/SYNC  START/SYNC   SCLK  210 × tCLK 114 × tCLKturbo   CM  1b  START/SYNC  
+
+34 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+8.4.3 
+ turbo 
+8.4.3.1 
+ ADC  fMOD = fCLK / 16   (fCLK)  256kHz  20SPS  1kSPS  DR[2:0]   4.096MHz  fCLK = 2.048MHz  10SPS  500SPS
+8.4.3.2 
+  ADC     25%   5SPS  250SPS
+8.4.3.3 Turbo 
+ 2kSPS  turbo  fMOD = fCLK / 8  4.096MHz fMOD  512kHz  turbo  ADS1220 turbo  90SPS  90SPS 
+8.4.3.4 
+ POWERDOWN   IDAC 400nA  
+ START/SYNC  CM   (CM)
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 35 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+8.5 
+8.5.1 
+ SPI  SPI  1 CPOL = 0CPHA = 1CSSCLKDINDOUT/DRDY  DRDY  (DRDY)  DOUT/DRDY   CS  SCLKDIN  DOUT/DRDY  
+8.5.1.1  (CS)
+ (CS)  SPI  CS  CS SCLK DOUT/DRDY  DOUT/DRDY  DRDY   CS 
+8.5.1.2  (SCLK)
+ (SCLK)  DIN  DOUT/DRDY   SCLK   SCLK 
+8.5.1.3  (DRDY)
+DRDY DRDY DRDY  SCLK DRDY  DRDY  2 × tMOD CS DRDY 
+8.5.1.4  (DIN)
+ (DIN)  SCLK  SCLK  DIN  DIN 
+8.5.1.5  (DOUT/DRDY)
+DOUT/DRDY  SCLK DOUT/DRDY  SCLK  CS DOUT/DRDY 
+ DRDYM DOUT/DRDY  DOUT/DRDY  DRDY   DOUT/DRDY  CS  SPI   DRDY 
+8.5.1.6 SPI 
+ADS1220  SPI  CS   14,000 × tMOD 28,000 × tMODturbo  SCLK   (fMOD = 1 / tMOD)  RREG  WREG  
+
+36 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+8.5.2   24  15  (LSB)
+
+1LSB = (2 × VREF / Gain) / 224 = +FS / 223
+
+(15)
+
+ [VIN  (+FS ­ 1LSB) =VREF /  ­ 1LSB]  7FFFFFhVIN  ­FS = ­VREF /  800000h
+ 8-6 
+
+ 8-6. 
+
+VIN (AINP ­ AINN)
+ FS (223 ­ 1) / 223
+
+(1) 7FFFFFh
+
+FS/223
+
+000001h
+
+0
+
+000000h
+
+­FS/223
+
+FFFFFFh
+
+ ­FS
+
+800000h
+
+(1) INL
+
+ 8-24 
+
+¼
+
+7FFFFFh 7FFFFEh
+000001h 000000h FFFFFFh
+
+Output Code
+
+¼
+
+800001h 800000h
+
+-FS
+223 - 1 -FS
+223
+
+¼0 ¼
+
+FS
+
+Input Voltage VIN
+
+223 - 1 FS
+223
+
+ 8-24. 
+
+
+ VAINN = 0VVAINP = 0V  +FS 000000h  7FFFFFh   VAINP  0VADS1220 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 37 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+8.5.3 
+
+ 8-7 RESETSTART/ SYNCPOWERDOWN  RDATA (RREG)  (WREG)  
+
+  START/SYNC POWERDOWN RDATA RREG WREG
+
+ 8-7. 
+      rr  nn   rr  nn 
+
+(1) 0000 011xb 0000 100xb 0000 001xb 0001 xxxxb 0010 rrnnb 0100 rrnnb
+
+(1) rr =  (00b  11b)nn = ­ 1 (00b  11b)x = 
+8.5.3.1 RESET (0000 011xb)
+ RESET  (50µs + 32 × tCLK)  8.5.3.2 START/SYNC (0000 100xb)
+START/SYNC   START/SYNC   START/SYNC 
+8.5.3.3 POWERDOWN (0000 001xb)
+POWERDOWN  IDAC   POWERDOWN ADS1220   START/SYNC 
+8.5.3.4 RDATA (0001 xxxxb)
+RDATA  DOUT/DRDY  DRDY   RDATA  DRDY   DRDY  DRDY  
+8.5.3.5 RREG (0010 rrnnb)
+RREG  nn 1 rr RREG   nn+1  1 (rr = 01b)  (nn = 10b)  0010 0110b
+8.5.3.6 WREG (0100 rrnnb)
+WREG  nn 1 rr WREG   nn+1  0 (rr = 00b)  (nn = 01b)  0100 0001b SCLK 
+8.5.4 
+ DRDY  DOUT/DRDY DRDYM   DRDY  DOUT/DRDY   RDATA  SCLK MSB  
+
+38 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+§ §§§§
+
+§ §§§§§ §
+
+ 8-25  8-27  RDATA 
+
+CS SCLK
+Hi-Z DOUT/DRDY
+
+1
+
+9
+
+17
+
+DATA MSB
+
+DATA
+
+DATA LSB
+
+DRDY DIN
+
+2· t(MOD)
+ 8-25.  (DRDYM = 0b)
+
+§
+
+Next Data Ready
+
+§ §§§§
+
+§ §§§§§ §
+
+CS SCLK
+Hi-Z DOUT/DRDY
+
+1
+
+9
+
+17
+
+DATA MSB
+
+DATA
+
+DATA LSB
+
+DRDY DIN
+
+2· t(MOD)
+ 8-26.  (DRDYM = 1b)
+
+§
+
+Next Data Ready
+
+§ §§§§
+
+§ §§§§§ §
+
+CS 1
+SCLK
+Hi-Z DOUT/DRDY
+
+1
+
+9
+
+17
+
+DATA MSB
+
+DATA
+
+DATA LSB
+
+DRDY
+
+Next Data Ready
+
+DIN
+
+START/SYNC
+
+§
+
+ 8-27.  (DRDYM = 0b)
+
+ RDATA  DRDY  RDATA   SCLK  DOUT/DRDY  DRDY  DOUT/DRDY   RDATA  LSB  DRDY   DRDY   DRDY  8-28  8-29 
+
+CS SCLK
+Hi-Z DOUT/DRDY
+
+1
+
+1
+
+9
+
+17
+
+DATA MSB
+
+DATA
+
+DATA LSB
+
+§ §§§
+
+§ §§§§§ §
+
+DRDY
+
+Next Data Ready
+
+§
+
+DIN
+
+RDATA
+
+ 8-28. RDATA  DRDY 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 39 English Data Sheet: SBAS501
+
+§ §§§§
+
+§ §§§§§ §
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+CS 1
+SCLK
+Hi-Z DOUT/DRDY
+
+1
+
+9
+
+17
+
+DATA MSB
+
+DATA
+
+DATA LSB
+
+www.ti.com.cn
+
+DRDY
+
+Next Data Ready
+
+§
+
+DIN
+
+RDATA
+
+ 8-29. RDATA  DRDY 
+
+8.5.5 
+ RDATA   8  RREG  RDATA   SCLK  DOUT/DRDY   DIN 
+ WREG  8-30   WREG  32  SCLK  WREG  8 
+
+CS SCLK
+Hi-Z DOUT/DRDY
+
+1
+
+9
+
+17
+
+25
+
+DATA MSB
+
+DATA
+
+DATA LSB
+
+§ §§ §
+
+§ §§§§§ §
+
+DRDY DIN
+
+2· t(MOD)
+
+WREG
+
+REG_DATA REG_DATA
+
+ 8-30.  WREG 
+
+§
+
+Next Data Ready
+
+ RDATA  RREG  RDATA  24  RREG 
+8.5.6 
+ ADS1220  SPI  SPI  (CS)   SCLKDIN  DOUT/DRDY  CS DOUT/DRDY   CS  DRDYM  DOUT/DRDY   DRDY  CS DRDY  
+DRDY  GPIO    CS  DOUT/DRDY  CS  DRDYM   1bDOUT/DRDY  CS DOUT/DRDY   DOUT/DRDY   CS DOUT/DRDY  DOUT/DRDY   DIN  8  SCLK 8  SCLK DOUT/DRDY  8-31  RDATA  
+
+40 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn CS
+SCLK Hi-Z
+DOUT/DRDY DRDY DIN
+
+§
+
+§ §§§§
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+§
+
+1
+
+9
+
+17
+
+25
+
+§§§
+
+DATA MSB
+
+DATA
+
+DATA LSB
+
+Next Data Ready
+
+§
+
+ 8-31.  DOUT/DRDY 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 41 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+8.6 
+
+8.6.1 
+
+ 8  RREG  WREG   00h 8-8  
+
+  00h 01h 02h 03h
+
+ 8-8. 
+
+7
+
+6
+
+5
+
+4
+
+3
+
+MUX[3:0] DR[2:0] VREF[1:0] I1MUX[2:0]
+
+50/60[1:0]
+
+MODE[1:0] PSW
+I2MUX[2:0]
+
+2
+GAIN[2:0] CM
+
+1
+TS IDAC[2:0] DRDYM
+
+0 PGA_BYPASS
+BCS
+RESERVED
+
+8.6.2 
+
+ 8-9  ADS1220 
+
+ R R/W W -n
+
+ 8-9. 
+
+
+
+
+
+R
+
+
+
+R/W
+
+-
+
+W
+
+
+
+
+
+42 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+8.6.2.1  0 = 00h[ = 00h]
+
+ 8-32.  0
+
+7
+
+6
+
+5
+
+4
+
+3
+
+MUX[3:0]
+
+R/W-0000b
+
+2 GAIN[2:0] R/W-000b
+
+1
+
+0
+
+PGA_BYPASS
+
+R/W-0b
+
+
+
+
+
+
+
+7:4 MUX[3:0]
+
+R/W
+
+3:1 GAIN[2:0]
+
+R/W
+
+0
+
+PGA_BYPASS R/W
+
+ 8-10.  0 
+
+
+
+
+
+0000b
+
+
+
+ AINN = AVSS  PGA (PGA_BYPASS = 1)  12  4 0000bAINP = AIN0AINN = AIN1 0001bAINP = AIN0AINN = AIN2 0010bAINP = AIN0AINN = AIN3 0011bAINP = AIN1AINN = AIN2 0100bAINP = AIN1AINN = AIN3 0101bAINP = AIN2AINN = AIN3 0110bAINP = AIN1AINN = AIN0 0111bAINP = AIN3AINN = AIN2 1000bAINP = AIN0AINN = AVSS 1001bAINP = AIN1AINN = AVSS 1010bAINP = AIN2AINN = AVSS 1011bAINP = AIN3AINN = AVSS 1100b(VREFPx ­ VREFNx) / 4 PGA  1101b(AVDD ­ AVSS) / 4 PGA 
+1110bAINP  AINN  (AVDD + AVSS) / 2 1111b
+
+000b
+
+
+  12  4  PGA   000b = 1 001b = 2 010b = 4 011b = 8 100b = 16 101b = 32 110b = 64 111b = 128
+
+ PGA
+
+ PGA  (VCM)  AVSS ­ 0.1V  AVDD + 0.1V
+
+0b
+
+ 12  4  PGA
+
+ PGA_BYPASS  8  128  PGA
+
+0b PGA
+
+1b PGA
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 43 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+8.6.2.2  1 = 01h[ = 00h]
+
+ 8-33.  1
+
+7
+
+6
+
+5
+
+4
+
+3
+
+DR[2:0]
+
+MODE[1:0]
+
+R/W-000b
+
+R/W-00b
+
+2 CM R/W-0b
+
+1 TS R/W-0b
+
+0 BCS R/W-0b
+
+
+
+
+
+7:5 DR[2:0]
+
+4:3 MODE[1:0]
+
+2
+
+CM
+
+1
+
+TS
+
+0
+
+BCS
+
+ R/W R/W R/W R/W
+R/W
+
+ 8-11.  1 
+
+
+
+
+
+000b
+
+  8-12   turbo 
+
+
+
+
+
+00b
+
+00b256kHz  01b 1:4
+
+10bTurbo 512kHz 
+
+11b
+
+
+
+0b
+
+ 0b
+
+1b
+
+
+
+
+
+0b
+
+ 0  
+
+0b
+
+1b
+
+
+
+ 10µA 
+
+0b
+
+
+
+0b
+
+1b
+
+ 000b = 20SPS 001b = 45SPS 010b = 90SPS 011b = 175SPS 100b = 330SPS 101b = 600SPS 110b = 1000SPS
+111b = 
+
+ 8-12. DR  (1)
+ 000b = 5SPS 001b = 11.25SPS 010b = 22.5SPS 011b = 44SPS 100b = 82.5SPS 101b = 150SPS 110b = 250SPS 111b = 
+
+TURBO  000b = 40SPS 001b = 90SPS 010b = 180SPS 011b = 350SPS 100b = 660SPS 101b = 1200SPS 110b = 2000SPS
+111b = 
+
+(1)  4.096MHz  4.096MHz  
+
+44 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+8.6.2.3  2 = 02h[ = 00h]
+
+7
+
+6
+
+VREF[1:0]
+
+R/W-00b
+
+ 8-34.  2
+
+5
+
+4
+
+3
+
+2
+
+1
+
+0
+
+50/60[1:0]
+
+PSW
+
+IDAC[2:0]
+
+R/W-00b
+
+R/W-0b
+
+R/W-000b
+
+
+
+
+
+7:6 VREF[1:0]
+
+5:4 50/60[1:0]
+
+3
+
+PSW
+
+2:0 IDAC[2:0]
+
+ R/W R/W R/W R/W
+
+ 8-13.  2 
+
+
+
+
+
+
+
+
+
+00b
+
+00b 2.048V  01b REFP0  REFN0 
+
+10b AIN0/REFP1  AIN3/REFN1 
+
+11b (AVDD ­ AVSS) 
+
+FIR 
+
+ FIR 
+
+ 20SPS  5SPS 
+
+00b
+
+ 00b 00b 50Hz  60Hz 
+
+01b 50Hz  60Hz
+
+10b 50Hz
+
+11b 60Hz
+
+
+
+0h
+
+ AIN3/REFN1  AVSS  0b
+
+1b START/SYNC  POWERDOWN 
+
+IDAC 
+
+ IDAC1  IDAC2 
+
+000b
+
+001b10µA
+
+0h
+
+010b50µA 011b100µA
+
+100b250µA
+
+101b500µA
+
+110b1,000µA
+
+111b1,500µA
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 45 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+8.6.2.4  3 = 03h[ = 00h]
+
+7
+
+6
+
+5
+
+I1MUX[2:0]
+
+R/W-000b
+
+ 8-35.  3
+
+4
+
+3
+
+2
+
+I2MUX[2:0]
+
+R/W-000b
+
+1 DRDYM R/W-0b
+
+
+
+
+
+
+
+7:5 I1MUX[2:0]
+
+R/W
+
+4:2 I2MUX[2:0]
+
+R/W
+
+1
+
+DRDYM
+
+R/W
+
+0
+
+RESERVED
+
+R/W
+
+ 8-14.  3 
+
+
+
+
+
+000b
+
+IDAC1 
+ IDAC1 
+000b IDAC1 001bIDAC1  AIN0/REFP1 010bIDAC1  AIN1 011bIDAC1  AIN2 100bIDAC1  AIN3/REFN1 101bIDAC1  REFP0 110bIDAC1  REFN0 111b
+
+000b
+
+IDAC2 
+ IDAC2 
+000b IDAC2 001bIDAC2  AIN0/REFP1 010bIDAC2  AIN1 011bIDAC2  AIN2 100bIDAC2  AIN3/REFN1 101bIDAC2  REFP0 110bIDAC2  REFN0 111b
+
+DRDY 
+
+0b
+
+ DOUT/DRDY  0b DRDY 
+
+1b DOUT/DRDY  DRDY 
+
+0b
+
+  0b
+
+www.ti.com.cn
+0 RESERVED
+R/W-0b
+
+46 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+9 
+
+
+ TI TI TI   
+
+9.1 
+ADS1220  24   ADC  ADS1220   PGA  
+9.1.1 
+ADS1220  9-1 
+
+Microcontroller with SPI Interface
+
+GPIO SCLK DOUT DIN DVDD DVSS GPIO/IRQ
+
+47 O 47 O 47 O 47 O 47 O
+
+0.1 PF 3.3 V
+
+1 SCLK
+
+DIN 16
+
+2 CS
+
+DOUT/DRDY 15
+
+3 CLK
+
+DRDY 14
+
+4 DGND 5 AVSS
+
+Device
+
+DVDD 13 AVDD 12
+
+6 AIN3/REFN1 AIN0/REFP1 11
+
+7 AIN2
+
+AIN1 10
+
+8 REFN0
+
+REFP0 9
+
+3.3 V
+
+3.3 V 0.1 PF
+
+0.1 PF
+
+ 9-1. 
+ SPI  ADS1220  SPI  1  CPOL = 0  CPHA = 1 SPI  1 SCLK  SCLK   SCLK  SPI  SPI 
+ 47 CSSCLKDINDOUT/DRDY  DRDY  SPI  
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 47 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+9.1.2 
+
+ ADC     ADC  fMOD   (fMOD)  9-2   
+Magnitude
+
+Sensor Signal
+
+Unwanted Signals
+
+Unwanted Signals
+
+Output Data Rate
+
+Magnitude
+
+Digital Filter
+
+f(MOD)/2
+Aliasing of Unwanted Signals
+
+f(MOD) Frequency
+
+Output Data Rate
+Magnitude
+
+f(MOD)/2
+External Antialiasing Filter
+Roll-Off
+
+f(MOD) Frequency
+
+Output Data Rate
+
+f(MOD)/2
+ 9-2. 
+
+f(MOD) Frequency
+
+48 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+  ADC   (EMI)  (RFI)   (PCB)  
+ (RC)   fMOD/2  ADC ADS1220    10  RC 
+ PGA  EMI  8-2 31.8MHz 
+9.1.3 
+ADS1220  PGA FSR = ±VREF /  2.048V  FSR  VIN > 2.048V  0V  5V  5V  AVDD = 5V
+ ADC   RTD  ADC   ADC   ADC 
+9.1.4 
+ADS1220  
+ (V(AINN)= 0V)   0V  VIN/2  PGA ADS1220  AVSS  100mV AVDD  100mV (AVSS = 0V)  PGA_BYPASS   12  4 GND  100  0mA  20mA  4mA  20mA  PGA ADS1220  2.048V  = 1 
+ 4  PGAADS1220  PGA  
+ (AINN)  0V  VAINN  VAINN + VIN / 2 
+ 180° 
+ PGAADS1220  4  PGA PGA  PGA  PGA   (AVSS + AVDD)/2  PGA 
+  0V  ADS1220  (AVSS = 0V)   PGA 
+ 0V ADS1220  AVDD = 2.5V AVSS = ­2.5V ±10V  AINN  0V  AINP  ­10V  10V ADS1220  10V 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 49 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+AVDD = 2.5VAVSS = ­2.5V = 1 ADS1220    ±2.048V 2.048V 
+9.1.5 
+ 1/2 Vs  AVDDAIN3/REFN1 AIN3/REFN1   AVSS AVSS 
+ DVDD  DGND CS DGND  CLK  DGND DRDY   DVDD
+
+50 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+9.1.6 
+ ADC   ADS1220  DRDY   = 16 50Hz  60Hz
+
+Power-up; Delay to allow power supplies to settle and power-up reset to complete (minimum of 50µs); Configure the SPI interface of the microcontroller to SPI mode 1 (CPOL = 0, CPHA = 1); If the CS pin is not tied low permanently, configure the microcontroller GPIO connected to CS as an output; Configure the microcontroller GPIO connected to the DRDY pin as a falling edge triggered interrupt input; Set CS to the device low; Delay for a minimum of td(CSSC); Send the RESET command (06h) to make sure the device is properly reset after power-up; Delay for a minimum of 50µs + 32 × tCLK; Write the respective register configuration with the WREG command (43h, 08h, 04h, 10h, and 00h); As an optional sanity check, read back all configuration registers with the RREG command (23h); Send the START/SYNC command (08h) to start converting in continuous conversion mode; Delay for a minimum of td(SCCS); Clear CS to high (resets the serial interface); Loop {
+Wait for DRDY to transition low; Take CS low; Delay for a minimum of td(CSSC); Send 24 SCLK rising edges to read out conversion data on DOUT/DRDY; Delay for a minimum of td(SCCS); Clear CS to high; } Take CS low; Delay for a minimum of td(CSSC); Send the POWERDOWN command (02h) to stop conversions and put the device in power-down mode; Delay for a minimum of td(SCCS); Clear CS to high;
+ PGA  1/2 Vs (MUX[3:0] = 1110b) 
+
+
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 51 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+9.2  9.2.1 K -200°C  +1,250°C
+
+ 9-3  
+
+3.3V
+
+3.3V
+
+Thermocouple
+
+3.3V RB2 RF2
+RF1 RB1
+
+CCM2 CDIF CCM1
+
+AIN0 AIN1 AIN2
+
+0.1µF
+10 ¡A to AVDD
+1.5 mA 2.048V
+Reference
+
+REFP0
+
+REFN0
+
+Reference MUX
+
+0.1µF
+DVDD ADS1220
+
+MUX
+
+AINP AINN
+
+PGA
+
+24-Bit
+¢ ADC
+
+Digital Filter and SPI
+Interface
+
+CS SCLK DIN DOUT/DRDY DRDY
+
+Isotherma l Block
+
+AIN3
+
+Precision Temperature
+Sensor
+
+Low-Drift Oscillator
+
+AVSS
+
+CLK
+
+DGND
+
+ 9-3. 
+
+9.2.1.1 
+
+      TA = 25°C (1)
+
+ 9-1. 
+
+ 3.3V  2.048V   10 
+K -200°C  +1250°C
+±0.2°C
+
+(1)  T(TC)= T(CJ) = 25°C 
+
+9.2.1.2 
+
+ RB1  RB2  PGA  1/2 Vs AVDD/2 GNDAVDD = 2.5VAVSS = ­2.5V PGA  PGA
+  1M  50M
+
+52 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+RB1  RB2  AIN0  AIN1 AVDD  AVSSADC  
+ RC   16  RF1RF2  CDIF  RC 
+
+fC = 1 / [2 × (RF1 + RF2) × CDIF]
+
+(16)
+
+CM1  CM2 CDIF  CM1  CM210 
+ RF1  RF2 AIN0  AIN1  ADC  1k 
+RF1 = RF2 = 1kCDIF = 100nF  CCM1 = CCM2 = 10nF
+ ADC  (FSR)   TCJ = 0°C  (NIST)   TTC = 1,250°C  VTC = 50.644mV  0°C 50.644mV   ­40°C TCJ = ­40°C TTC = 1,250°C  K   VTC = 50.644mV ­ (­1.527mV) = 52.171mV 2.048V   (2.048V / 52.171mV) = 39.3 PGA  32
+ ADS1220   TS  1b 
+  (TS = 1b) 
+1.  AIN0  AIN1  VTC 2.  ADS1220  TCJ 3.  NIST  VCJ 4.  VTC  VCJ  NIST 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 53 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+ ADS1220  RTD 
+ ADS1220  = 32  DR = 20SPS  rms  (0.23µVrms)  K  (41µV/°C) 17 
+
+Temperature Resolution = 0.23µV / 41µV/°C = 0.006°C
+
+(17)
+
+ 9-2 
+
+ 00h 01h 02h 03h
+
+ 0Ah 04h 10h 00h
+
+ 9-2. 
+ AINP = AIN0AINN = AIN1 = 32 PGA DR = 20SPS  50Hz  60Hz  IDAC
+
+9.2.1.3 
+ 9-4  9-5  TA = T(CJ)= 25°C  T(TC) = 25°C   T(CJ) = 25°C V(TC) = 0V 9-4   9-5  NIST  9-4 
+ 9-1  9-5   0.2°C
+
+0.01
+
+0.2
+
+Measurement Error (mV) Measurement Error (°C)
+
+0.005
+
+0.1
+
+0
+
+0
+
+-0.005
+
+-0.1
+
+-0.01
+
+-10
+
+0
+
+10
+
+20
+
+30
+
+40
+
+50
+
+Thermocouple Voltage (mV)
+
+D002
+
+ 9-4.  VTC 
+
+-0.2
+
+-200
+
+0
+
+200 400 600 800 1000 1200
+
+Temperature (°C)
+
+D001
+
+ 9-5.  TTC 
+
+54 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+9.2.2 3  RTD ­200°C  +850°C
+
+ADS1220  PGA 2 3  4  RTD  9-6  3  RTD   RTD  RTD 
+
+IIDAC1 + IIDAC2
+
+RREF
+
+RLEAD3 RLEAD2
+
+3-Wire RTD
+
+RLEAD1
+
+RF2
+
+CCM2
+
+AIN0
+
+RF1
+
+CDIF1
+
+AIN1
+
+CCM1
+
+AIN2 (IDAC1)
+
+AIN3 (IDAC2)
+
+0.1µF
+
+3.3V
+
+RF3
+
+CCM3
+
+CDIF2
+
+RF4 CCM4
+
+3.3V
+
+0.1µF
+
+10¡A to AVDD
+1.5mA
+
+REFP0
+
+REFN0
+
+DVDD
+
+2.048V Reference
+
+Reference MUX
+
+ADS1220
+
+MUX
+
+AINP AINN
+
+PGA
+
+Precision Temperature
+Sensor
+
+24-Bit
+¢ ADC
+Low-Drift Oscillator
+
+Digital Filter and SPI
+Interface
+
+CS SCLK DIN DOUT/DRDY DRDY
+
+AVSS
+
+CLK
+
+DGND
+
+ 9-6. 3  RTD 
+
+9.2.2.1 
+
+   RTD   RTD  RTD   TA = 25°C (1)
+
+ 9-3. 
+
+ 3.3V  20  3  Pt100 15 500µA -200°C  +850°C ±0.2°C
+
+(1)  RTD   RRTD = 100 
+
+9.2.2.2 
+
+ 9-6  RTD  ADC   
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 55 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+ 3  RTD  IDAC1  RTD  IDAC2  RTD 
+ IDAC[2:0] 
+IDAC  RREF  18  VREF  ADC  18  19 IIDAC1 = IIDAC2
+
+VREF = (IIDAC1 + IIDAC2) × RREF
+
+(18)
+
+VREF = 2 × IIDAC1 × RREF
+
+(19)
+
+RTD  (RLEADx)  IDAC1  RTD RTD  IDAC1  (VRTD) 20 
+
+VRTD = RRTD (at temperature) × IIDAC1
+
+(20)
+
+ PGA  RTD  21   23 
+
+Code  VRTD × Gain / VREF Code  (RRTD (at temperature) × IIDAC1 × Gain) / (2 × IIDAC1 × RREF) Code  (RRTD (at temperature) × Gain) / (2 × RREF)
+
+(21) (22) (23)
+
+ 23  RTD PGA  (RREF) IDAC1    RREF 
+ IDAC2  RTD 3  RTD  IDAC1  IDAC2 ADC  AIN0  AIN1   (VIN)  24 
+
+VIN = IIDAC1 × (RRTD + RLEAD1) ­ IIDAC2 × RLEAD2
+
+(24)
+
+ RLEAD1 = RLEAD2  IIDAC1 = IIDAC2  24  25 VIN = IIDAC1 × RRTD
+
+(25)
+
+ IDAC RTD 
+ RC RF1RF2CDIF1CCM1  CCM2 ADC RF3 RF4CDIF2CCM3  CCM4  ADS1148  ADS1248   RTD 
+ RREF  RTD  PGA 
+
+56 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+ IDAC IDAC  AVSS   AVDD ­ 0.9V 26
+
+AVSS + IIDAC1 × (RLEAD1 + RRTD) + (IIDAC1 + IIDAC2) × (RLEAD3 + RREF)  AVDD ­ 0.9V
+
+(26)
+
+ IDAC  RF1  RF2  9-6  IDAC1  AIN1IDAC2  AIN0 3  RTD  
+ 3  Pt100  9-3  ­200°C  +850°C Pt100  IIDAC1 = 500µA 1mA  RREF ADS1220 RREF  RTD  IDAC   PGA   3.3V / 2 = 1.65V PGA  27  RREF 
+
+RREF = VREF / (IIDAC1 + IIDAC2) = 1.65V / 1mA = 1.65k
+
+(27)
+
+RREF  ±10ppm/°C  1.65k  1.65k  1.62k  1.69k
+ PGA  ADC  FSR Pt100   (VINMAX)  NIST  850°C  Pt100  391 Pt100   28
+
+VINMAX = VRTD (at 850°C) = RRTD (at 850°C) × IIDAC1 = 391 × 500µA = 195.5mV
+
+(28)
+
+ 1.65V  (1.65V / 195.5mV) = 8.4ADS1220  PGA  8 8 ADS1220  FSR  29 
+
+FSR = ±VREF / Gain = ±1.65V / 8 = ±206.25mV
+
+(29)
+
+ IDAC 
+ IDACRREFPGA  PGA  IDAC   ADC AIN0  AIN1
+ (­200°C)  RLEADx = 0  30  31 
+
+VCMMIN = VREF + (IIDAC1 + IIDAC2) × RLEAD3 + IIDAC2 × RLEAD2 + ½ IIDAC1 × RRTD (at ­200°C) VCMMIN = 1.65V + ½ 500µA × 18.52 = 1.655V
+
+(30) (31)
+
+ VCMMIN = VREF 
+VCMMIN  14  VCMMIN  AVDD / 4 = 3.3V / 4 = 0.825V 12  VCMMIN  32
+
+VCMMIN  AVSS + 0.2V + ½ Gain × VINMAX = 0V + 0.2V + ( ½ × 8 × 195.5mV) = 982mV
+
+(32)
+
+VCMMIN = 1.65V   (850°C)  33  34 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 57 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+VCMMAX = VREF + (IIDAC1 + IIDAC2) × RLEAD3 + IIDAC2 × RLEAD2 + ½ IIDAC1 × RRTD (at 850°C) VCMMAX = 1.65V + 1mA × 15 + 500µA × 15 + ½ × 500µA × 391 = 1.77V
+
+(33) (34)
+
+VCMMAX  13  35
+
+VCMMAX  AVDD ­ 0.2V ­ ½ Gain × VINMAX = 3.3V ­ 0.2V ­ ( ½ × 8 × 195.5mV) = 2.318V
+
+(35)
+
+ AIN1  IDAC1  (AVDD ­ 0.9V = 3.3V ­ 0.9V = 2.4V) AIN0  AIN1  36  37  AIN1  2.4V
+
+VAIN1 (MAX) = VREF + (IIDAC1 + IIDAC2) × RLEAD3 + IIDAC1 × (RRTD (at 850°C) + RLEAD1) VAIN1 (MAX) = 1.65V + 1mA × 15 + 500µA × (391 + 15) = 1.868V
+
+(36) (37)
+
+ 9-4 
+
+ 00h 01h
+02h
+03h
+
+ 66h 04h
+55h
+70h
+
+ 9-4. 
+
+AINP = AIN1AINN = AIN0 = 8 PGA DR = 20SPS
+REFP0REFN0 50Hz  60HzIDAC = 500µA IDAC1 = AIN2, IDAC2 = AIN3
+
+58 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+9.2.2.2.1 2  4  RTD 
+2  4  RTD  9-6  3  RTD  IDAC
+ 9-7  2  RTD  3  RTD   RLEAD1  RLEAD2  38  
+
+VIN = IIDAC1 × (RLEAD1 + RRTD + RLEAD2)
+IIDAC1
+
+(38)
+RREF
+
+2-Wire RTD
+
+RLEAD2 RLEAD1
+
+RF2 RF1
+
+CCM2 CDIF1 CCM1
+
+AIN0 AIN1 AIN2
+
+AIN3 (IDAC1)
+
+0.1µF
+
+3.3V
+
+RF3
+
+CCM3
+
+CDIF2
+
+RF4 CCM4
+
+3.3V
+
+0.1µF
+
+10¡A to AVDD
+1.5mA
+
+REFP0
+
+REFN0
+
+DVDD
+
+2.048V Reference
+
+Reference MUX
+
+ADS1220
+
+MUX
+
+AINP AINN
+
+PGA
+
+Precision Temperature
+Sensor
+
+24-Bit
+¢ ADC
+Low-Drift Oscillator
+
+Digital Filter and SPI
+Interface
+
+CS SCLK DIN DOUT/DRDY DRDY
+
+AVSS
+
+CLK
+
+DGND
+
+ 9-7. 2  RTD 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 59 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+ 9-8  4  RTD  2  RTD  IDAC 
+ 4  RTD 4  RTD ADC  RTD ADC 
+ RLEAD2  RLEAD3ADC   RTD 
+
+IIDAC1
+
+RREF
+
+RLEAD4 RLEAD3
+
+4-Wire RTD
+
+RLEAD2
+
+RLEAD1
+
+RF2
+
+CCM2
+
+RF1
+
+CDIF1 CCM1
+
+AIN0 AIN1 AIN2
+
+AIN3 (IDAC1)
+
+0.1µF
+
+3.3V
+
+RF3
+
+CCM3
+
+CDIF2
+
+RF4 CCM4
+
+3.3V
+
+0.1µF
+
+10¡A to AVDD
+1.5mA
+
+REFP0
+
+REFN0
+
+DVDD
+
+2.048V Reference
+
+Reference MUX
+
+ADS1220
+
+MUX
+
+AINP AINN
+
+PGA
+
+Precision Temperature
+Sensor
+
+24-Bit
+¢ ADC
+Low-Drift Oscillator
+
+Digital Filter and SPI
+Interface
+
+CS SCLK DIN DOUT/DRDY DRDY
+
+AVSS
+
+CLK
+
+DGND
+
+ 9-8. 4  RTD 
+
+ 39 2  4  RTD  3  RTD  2  IDAC IDAC  RREF
+
+Code  (RRTD (at Temperature) × Gain) / RREF
+
+(39)
+
+ 3  RTD  3  RTD  2  4
+ RTD PGA  VCMMIN   RREF 
+
+60 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+9.2.2.3 
+ 9-9  9-10  TA = 25°C  100   9-9  3  Pt100 9-10   NIST  9-9 
+ 9-3  9-10  RTD 
+
+0.1
+
+0.2
+
+Measurement Error (:) Measurement Error (°C)
+
+0.05
+
+0.1
+
+0
+
+0
+
+-0.05
+
+-0.1
+
+-0.1
+
+0
+
+50 100 150 200 250 300 350 400
+
+RTD Value (:)
+
+D003
+
+ 9-9.  RRTD 
+
+-0.2
+
+-200
+
+0
+
+200
+
+400
+
+600
+
+800
+
+1000
+
+Temperature (°C)
+
+D004
+
+ 9-10.  TRTD 
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 61 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+9.2.3 
+
+ 128  PGA 
+
+5.0V
+
+3.3V
+
+5.0V
+
+REFP1
+
+0.1µF
+10¡A to AVDD
+1.5mA 2.048V
+Reference
+
+REFP0 REFN0
+Reference MUX
+
+0.1µF
+DVDD ADS1220
+
+RF2 RF1
+
+CCM2 CDIF1 CCM1
+
+AIN1 CDIF2
+AIN2
+REFN1
+
+MUX
+
+AINP AINN
+
+PGA
+
+Precision Temperature
+Sensor
+
+24-Bit
+¢ ADC
+Low-Drift Oscillator
+
+Digital Filter and SPI
+Interface
+
+CS SCLK DIN DOUT/DRDY DRDY
+
+AVSS
+
+CLK
+
+DGND
+
+9.2.3.1 
+
+ 9-11. 
+
+     
+ 
+
+ 9-5. 
+
+ 5.0V 3.3V 4  1kg 3mV/V 5V 50mg
+
+9.2.3.2 
+ ADC  9-11    (REFN1)  REFN1                               PSW    1b       POWERDOWN  START/SYNC 
+PGA  128  ADC   PGA 
+ADS1220  VIN (MAX) = ±[(AVDD ­ AVSS) ­ 0.4V] /   FSR = ±(AVDD ­ AVSS) /  PGA A1  A2  8-2AVDD  AVSS 200mV  PGA  PGA  VOUT = ±[(AVDD ­ AVSS) ­ 0.4V]
+
+62 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+ 3mV/V  5V  VINMAX = ±15mV 128   40 
+
+VINMAX  ±[(AVDD ­ AVSS) ­ 0.4V] / Gain = ±(5V ­ 0.4V) / 128 = ±36mV
+
+(40)
+
+ADC  RC RF1RF2CDIF1CCM1  CCM2  CDIF2
+ 1kg  15mV  = 128  DR = 20SPS ADS1220  0.41µVpp  41 
+
+Repeatability = (1kg / 15mV) × 0.41µV = 27mg
+
+(41)
+
+ 9-6 
+
+ 00h 01h 02h 03h
+
+ 3Eh 04h 98h 00h
+
+ 9-6. 
+ AINP = AIN1AINN = AIN2 = 128 PGA DR = 20SPS REFP1REFN1 50Hz  60HzPSW = 1b  IDAC
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 63 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+9.3 
+AVDDAVSSDVDDDGNDAVDD = 2.5VAVSS = ­2.5VAVDD = 3.3VAVSS = 0V  I/O 
+9.3.1 
+ DVDD  AVDD  AIN3/REFN1  AVDD  DVDD  AIN3/ REFN1  AVSS DVDD  50µs 
+9.3.2 
+ 9-12  1V/50µs
+DVDD
+
+1V
+
+-50 s-
+ 9-12. 
+9.3.3 
+AVDDAVSS DVDD  0.1µF  9-13  9-14   (MLCC)  (ESR)  (ESL)    
+
+1 SCLK
+
+DIN 16
+
+2 CS
+
+DOUT/DRDY 15
+
+3 CLK
+
+DRDY 14
+
+4 DGND 5 AVSS
+
+Device
+
+DVDD 13 AVDD 12
+
+6 AIN3/REFN1 AIN0/REFP1 11
+
+7 AIN2
+
+AIN1 10
+
+8 REFN0
+
+REFP0 9
+
+3.3 V
+
+3.3 V 0.1 PF
+
+0.1 PF
+
+ 9-13. 
+
+-2.5 V
+
+0.1 PF
+
+1 SCLK
+
+DIN 16
+
+2 CS
+
+DOUT/DRDY 15
+
+3 CLK
+
+DRDY 14
+
+4 DGND 5 AVSS
+
+Device
+
+DVDD 13 AVDD 12
+
+6 AIN3/REFN1 AIN0/REFP1 11
+
+7 AIN2
+
+AIN1 10
+
+8 REFN0
+
+REFP0 9
+
+3.3 V
+
+2.5 V 0.1 PF
+
+0.1 PF
+
+ 9-14. 
+
+64 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+9.4 
+9.4.1 
+ (PCB)   [ ADC (DAC)  MUX]  [  (CPLD) (FPGA) (RF)  (USB)  ]  9-15  9-15   PCB  
+
+Ground Fill or Ground Plane
+
+Signal Conditioning
+(RC Filters and
+Amplifiers)
+
+Device
+
+Ground Fill or Ground Plane
+
+Optional: Split Ground Cut
+
+Optional: Split Ground Cut
+
+Ground Fill or Ground Plane
+
+Microcontroller
+
+Interface Transceiver
+
+Ground Fill or Ground Plane
+
+Supply Generation
+Connector or Antenna
+
+ 9-15. 
+  PCB  TI   PCB   EMI  RFI 
+TI     ADC 
+ ESR   AVSS  AVSS  AGND   
+ AIN0AIN1  AIN2AIN3 C0G (NPO)  
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 65 English Data Sheet: SBAS501
+
+DRDY DOUT DIN SCLK CS
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+9.4.2 
+Vias connect to either the bottom layer or an internal plane. The bottom layer or internal plane are dedicated GND planes (GND = DGND = AVSS).
+AIN1
+
+AIN0
+AVDD DVDD
+
+9: REFP0 10: AIN1 11: AIN0 12: AVDD 13: DVDD 14: DRDY 15: DOUT 16: DIN
+
+REFP0 REFN0
+
+8: REFN0 7: AIN2 6: AIN3 5: AVSS 4: DGND 3: CLK 2: CS 1: SCLK
+
+ 9-16. 
+
+www.ti.com.cn
+AIN2 AIN3
+
+66 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com.cn
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+10  10.1 
+10.1.1 
+ ·  (TI)REF50xx   ·  (TI) ADS1148  ADS1248  RTD 
+10.2 
+ ti.com   
+10.3 
+TI E2ETM  
+"" TI  TI  TI 
+10.4  TI E2ETM is a trademark of Texas Instruments.  10.5 
+ (ESD)  (TI)   ESD  
+
+10.6  TI 
+
+
+
+11 
+
+
+
+Changes from AUGUST 1, 2016 to MAY 18, 2026 (from Revision C (August 2016) to Revision D (May 2026))
+
+Page
+
+· .............................................................................................................................1
+· ................................................................................................................................ 1
+· .......................................................................... 1 ·  K ..........................................................................................................1
+· ...............................................................................................................................................3
+·  AVDDAVSSDVDD  DGND ..........................................................................4
+·  VREF  AVDD  AVDD ­ AVSS ..............................................................6 ·  SPI  SPI  13,955 × tMOD  14,000 × tMOD turbo 
+ 27,910 × tMOD  28,000 × tMOD.................................................................................... 9 · ...............................................................................................................................................9
+·  ENOB .......................................... 16 ·  ............................................................................................................................................19
+· ..................................................................................................... 20
+
+Copyright © 2026 Texas Instruments Incorporated
+
+Product Folder Links: ADS1220
+
+ 67 English Data Sheet: SBAS501
+
+ADS1220
+ZHCSBH5D ­ MAY 2013 ­ REVISED MAY 2026
+
+www.ti.com.cn
+
+·  PGA .................................................................................21 ·  PGA .....................................................................................................................25 ·  PGA  PGA_BYPASS  4 .25 · ............................................................................................................ 26 · ....................................................................................................................27 ·  Turbo 40SPS­3dB  Hz  26.2  17.1............... 30 · .........................................................................................................30 · ....................................................................................................................... 32 · .......................................................................................33 ·  24  14 ............................... 33 · ....................................................................................................................33 ·  .................................................................................................... 34 ·  (DOUT/DRDY) ........................................................................... 36 ·  SPI  13,955 × tMOD  14,000 × tMOD turbo 
+ 27,910 × tMOD  28,000 × tMOD ............................................................................................36 · .............................................................................................. 37 · ........................................ 42 · ................................................................. 42 ·  03h  0  0 ""................................................................................................... 46 ·  K ....................................................................52
+
+Changes from Revision B (February 2015) to Revision C (August 2016)
+
+Page
+
+·  K ................................................................................................................................... 1
+
+·  1 AIN0/REFP1AIN1AIN2AIN3/REFN1REFN0  REFP0  ............................................................................................................................................................. 4
+
+·  ............................................................................................................................................19
+
+·  PGA .......................................................................................................................................25
+
+· ....................................................................................................................33
+
+· .......................................................................................33
+
+·  2  5:4 ................................................................................................................45
+
+· ....................................................................................................................... 50
+
+·  9-3 ....................................................................................................................................................52
+
+·  9-6 ....................................................................................................................................................55
+
+·  9-7 ....................................................................................................................................................59
+
+·  9-8 ....................................................................................................................................................59
+
+·  9-11 .................................................................................................................................................. 62
+
+· .......................................................... 64
+
+12 
+ 
+
+68 
+
+Product Folder Links: ADS1220
+
+Copyright © 2026 Texas Instruments Incorporated English Data Sheet: SBAS501
+
+www.ti.com
+
+PACKAGE OPTION ADDENDUM
+8-Jan-2026
+
+PACKAGING INFORMATION
+
+Orderable part number
+
+Status Material type
+
+(1)
+
+(2)
+
+Package | Pins
+
+Package qty | Carrier
+
+ADS1220IPW ADS1220IPW.A ADS1220IPW.B ADS1220IPWR ADS1220IPWR.A ADS1220IPWR.B ADS1220IPWRG4 ADS1220IPWRG4.A ADS1220IPWRG4.B ADS1220IRVAR ADS1220IRVAR.A ADS1220IRVAR.B ADS1220IRVARG4 ADS1220IRVARG4.A ADS1220IRVARG4.B ADS1220IRVAT ADS1220IRVAT.A ADS1220IRVAT.B
+
+Active Active Active Active Active Active Active Active Active Active Active Active Active Active Active Active Active Active
+
+Production Production Production Production Production Production Production Production Production Production Production Production Production Production Production Production Production Production
+
+TSSOP (PW) | 16 TSSOP (PW) | 16 TSSOP (PW) | 16 TSSOP (PW) | 16 TSSOP (PW) | 16 TSSOP (PW) | 16 TSSOP (PW) | 16 TSSOP (PW) | 16 TSSOP (PW) | 16 VQFN (RVA) | 16 VQFN (RVA) | 16 VQFN (RVA) | 16 VQFN (RVA) | 16 VQFN (RVA) | 16 VQFN (RVA) | 16 VQFN (RVA) | 16 VQFN (RVA) | 16 VQFN (RVA) | 16
+
+(1) Status: For more details on status, see our product life cycle.
+
+90 | TUBE 90 | TUBE 90 | TUBE 2500 | LARGE T&R 2500 | LARGE T&R 2500 | LARGE T&R 2500 | LARGE T&R 2500 | LARGE T&R 2500 | LARGE T&R 3000 | LARGE T&R 3000 | LARGE T&R 3000 | LARGE T&R 3000 | LARGE T&R 3000 | LARGE T&R 3000 | LARGE T&R 250 | SMALL T&R 250 | SMALL T&R 250 | SMALL T&R
+
+RoHS
+(3)
+Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes
+
+Lead finish/ Ball material
+(4)
+NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU NIPDAU
+
+MSL rating/ Peak reflow
+(5)
+Level-2-260C-1 YEAR Level-2-260C-1 YEAR Level-2-260C-1 YEAR Level-2-260C-1 YEAR Level-2-260C-1 YEAR Level-2-260C-1 YEAR Level-2-260C-1 YEAR Level-2-260C-1 YEAR Level-2-260C-1 YEAR Level-1-260C-UNLIM Level-1-260C-UNLIM Level-1-260C-UNLIM Level-1-260C-UNLIM Level-1-260C-UNLIM Level-1-260C-UNLIM Level-2-260C-1 YEAR Level-2-260C-1 YEAR Level-2-260C-1 YEAR
+
+Op temp (°C)
+-40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125 -40 to 125
+
+Part marking
+(6)
+ADS1220 ADS1220 ADS1220 ADS1220 ADS1220 ADS1220 ADS1220 ADS1220 ADS1220
+1220 1220 1220 1220 1220 1220 1220 1220 1220
+
+(2) Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance, reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.
+
+(3) RoHS values: Yes, No, RoHS Exempt. See the TI RoHS Statement for additional information and value definition.
+
+(4) Lead finish/Ball material: Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum column width.
+
+Addendum-Page 1
+
+www.ti.com
+
+PACKAGE OPTION ADDENDUM
+8-Jan-2026
+
+(5) MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown. Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.
+(6) Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.
+Multiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a "~" will appear on a part. If a line is indented then it is a continuation of the previous line and the two combined represent the entire part marking for that device.
+Important Information and Disclaimer:The information provided on this page represents TI's knowledge and belief as of the date that it is provided. TI bases its knowledge and belief on information provided by third parties, and makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. TI has taken and continues to take reasonable steps to provide representative and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers and other limited information may not be available for release.
+In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.
+
+Addendum-Page 2
+
+PACKAGE MATERIALS INFORMATION
+
+www.ti.com
+TAPE AND REEL INFORMATION
+REEL DIMENSIONS
+
+TAPE DIMENSIONS K0 P1
+
+Reel Diameter
+
+B0 W
+
+Cavity
+
+A0
+
+A0 Dimension designed to accommodate the component width B0 Dimension designed to accommodate the component length K0 Dimension designed to accommodate the component thickness W Overall width of the carrier tape P1 Pitch between successive cavity centers
+
+Reel Width (W1) QUADRANT ASSIGNMENTS FOR PIN 1 ORIENTATION IN TAPE
+Sprocket Holes
+
+Q1 Q2 Q3 Q4
+
+Q1 Q2 Q3 Q4
+
+User Direction of Feed
+
+24-Jul-2025
+
+Pocket Quadrants
+
+*All dimensions are nominal
+
+Device
+
+Package Package Pins Type Drawing
+
+ADS1220IPWR
+
+TSSOP PW 16
+
+ADS1220IPWRG4 TSSOP PW 16
+
+ADS1220IRVAR
+
+VQFN RVA 16
+
+ADS1220IRVARG4
+
+VQFN RVA 16
+
+ADS1220IRVAT
+
+VQFN RVA 16
+
+SPQ
+2500 2500 3000 3000 250
+
+Reel Reel A0 B0 K0 P1 W
+
+Pin1
+
+Diameter Width (mm) (mm) (mm) (mm) (mm) Quadrant
+
+(mm) W1 (mm)
+
+330.0 12.4 6.9 5.6 1.6 8.0 12.0
+
+Q1
+
+330.0 12.4 6.9 5.6 1.6 8.0 12.0
+
+Q1
+
+330.0 12.4 3.75 3.75 1.15 8.0 12.0
+
+Q2
+
+330.0 12.4 3.75 3.75 1.15 8.0 12.0
+
+Q2
+
+180.0 12.4 3.75 3.75 1.15 8.0 12.0
+
+Q2
+
+Pack Materials-Page 1
+
+www.ti.com TAPE AND REEL BOX DIMENSIONS
+
+PACKAGE MATERIALS INFORMATION
+24-Jul-2025
+
+Width (mm)
+H
+
+W
+
+L
+
+*All dimensions are nominal Device
+ADS1220IPWR ADS1220IPWRG4 ADS1220IRVAR ADS1220IRVARG4 ADS1220IRVAT
+
+Package Type TSSOP TSSOP VQFN VQFN VQFN
+
+Package Drawing Pins
+
+PW
+
+16
+
+PW
+
+16
+
+RVA
+
+16
+
+RVA
+
+16
+
+RVA
+
+16
+
+SPQ 2500 2500 3000 3000 250
+
+Length (mm) 353.0 353.0 346.0 346.0 210.0
+
+Width (mm) 353.0 353.0 346.0 346.0 185.0
+
+Height (mm) 32.0 32.0 33.0 33.0 35.0
+
+Pack Materials-Page 2
+
+www.ti.com
+TUBE
+T - Tube height
+
+PACKAGE MATERIALS INFORMATION
+24-Jul-2025
+L - Tube length
+
+W - Tube width
+
+B - Alignment groove width
+
+*All dimensions are nominal Device
+ADS1220IPW ADS1220IPW.A ADS1220IPW.B
+
+Package Name Package Type
+
+PW
+
+TSSOP
+
+PW
+
+TSSOP
+
+PW
+
+TSSOP
+
+Pins 16 16 16
+
+SPQ 90 90 90
+
+L (mm) 530 530 530
+
+W (mm) 10.2 10.2 10.2
+
+T (µm) 3600 3600 3600
+
+B (mm) 3.5 3.5 3.5
+
+Pack Materials-Page 3
+
+PW0016A
+A 1
+5.1 4.9 NOTE 3
+8 B
+
+PACKAGE OUTLINE
+TSSOP - 1.2 mm max height
+SCALE 2.500
+SMALL OUTLINE PACKAGE
+
+6.6 6.2
+
+TYP
+
+PIN 1 INDEX AREA
+
+14X 0.65
+
+16
+
+SEATING PLANE C
+0.1 C
+
+4.5 4.3 NOTE 4
+
+2X 4.55
+
+4X (0 -12 )
+
+9
+
+16X
+
+0.30 0.17
+
+0.1 C A B
+
+1.2 MAX
+
+SEE DETAIL A
+
+(0.15) TYP
+
+0.25 GAGE PLANE
+0.15 0.05
+
+0 -8
+
+0.75 0.50
+
+DETA20 AIL A
+TYPICAL
+
+4220204/B 12/2023
+NOTES:
+1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing per ASME Y14.5M.
+2. This drawing is subject to change without notice. 3. This dimension does not include mold flash, protrusions, or gate burrs. Mold flash, protrusions, or gate burrs shall not
+exceed 0.15 mm per side. 4. This dimension does not include interlead flash. Interlead flash shall not exceed 0.25 mm per side. 5. Reference JEDEC registration MO-153.
+
+www.ti.com
+
+PW0016A
+
+EXAMPLE BOARD LAYOUT
+TSSOP - 1.2 mm max height
+SMALL OUTLINE PACKAGE
+
+16X (1.5)
+1 16X (0.45)
+
+SYMM
+
+(R0.05) TYP 16
+
+14X (0.65) 8
+
+SYMM
+9 (5.8)
+LAND PATTERN EXAMPLE
+EXPOSED METAL SHOWN SCALE: 10X
+
+SOLDER MASK OPENING
+
+METAL
+
+METAL UNDER SOLDER MASK
+
+SOLDER MASK OPENING
+
+EXPOSED METAL
+
+0.05 MAX ALL AROUND
+
+NON-SOLDER MASK DEFINED
+(PREFERRED)
+
+SOLDER 15.000 MASK DETAILS
+
+EXPOSED METAL
+0.05 MIN ALL AROUND
+SOLDER MASK DEFINED
+
+NOTES: (continued)
+6. Publication IPC-7351 may have alternate designs. 7. Solder mask tolerances between and around signal pads can vary based on board fabrication site.
+
+4220204/B 12/2023
+
+www.ti.com
+
+PW0016A
+
+EXAMPLE STENCIL DESIGN
+TSSOP - 1.2 mm max height
+SMALL OUTLINE PACKAGE
+
+16X (1.5)
+1 16X (0.45)
+
+SYMM
+
+(R0.05) TYP 16
+
+14X (0.65)
+
+SYMM
+
+8
+
+9
+
+(5.8)
+
+SOLDER PASTE EXAMPLE
+BASED ON 0.125 mm THICK STENCIL SCALE: 10X
+
+NOTES: (continued)
+
+4220204/B 12/2023
+
+8. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate design recommendations.
+9. Board assembly site may have different recommendations for stencil design.
+
+www.ti.com
+
+
+TI""   TI (1)  TI (2)  (3)  TI  TI   TI  TI  TI  TI  TI )TI   ti.com  TI TI   TI  TI   (TI)   TI  IMPORTANT NOTICE
+ © 2026 (TI) 
+2025  10 
+
+
