@@ -1,25 +1,27 @@
 #include "control_task.h"
 
-#include "ad5593r.h"
+#include "ad5693r.h"
+#include "ads1220.h"
 #include "control_context.h"
 #include "cmsis_os2.h"
 #include "feedback_filter.h"
 #include "i2c.h"
+#include "main.h"
 #include "pid_controller.h"
+#include "spi.h"
 
 #define CONTROL_TASK_PERIOD_MS 10U
 #define CONTROL_TASK_PERIOD_S  0.010f
-
-#define CONTROL_DAC_CHANNEL 0U
-#define CONTROL_ADC_CHANNEL 4U
-#define CONTROL_DAC_MASK    (1U << CONTROL_DAC_CHANNEL)
-#define CONTROL_ADC_MASK    (1U << CONTROL_ADC_CHANNEL)
 
 #define CONTROL_REFERENCE_MIN_KV 0.0f
 #define CONTROL_REFERENCE_MAX_KV 5.0f
 #define CONTROL_DAC_MIN_VOLTS    0.0f
 #define CONTROL_DAC_MAX_VOLTS    5.0f
 #define CONTROL_ADC_MAX_KV       5.0f
+
+/* AD5693R: 16-bit DAC, 0 V to 5 V span configured at init. */
+#define CONTROL_ADC_VREF_MV          5000U
+#define CONTROL_ADC_CONVERSION_MS    2U
 
 #define CONTROL_PID_KP 0.5f
 #define CONTROL_PID_KI 0.2f
@@ -31,12 +33,13 @@
 #define CONTROL_OUTPUT_RATE_LIMIT   5.0f
 #define CONTROL_FEEDBACK_FILTER_ALPHA 0.1f
 
-static bool control_task_init_ad5593r(ad5593r_handle_t *ad5593r);
+static bool control_task_init_dac(ad5693r_handle_t *ad5693r);
+static bool control_task_init_adc(ads1220_handle_t *ads1220);
 static bool control_task_init_pid(pid_controller_t *pid);
-static bool control_task_read_feedback(ad5593r_handle_t *ad5593r, float *feedback_kv);
+static bool control_task_read_feedback(ads1220_handle_t *ads1220, float *feedback_kv);
 static float control_task_reference_to_feedforward_volts(float reference_kv);
 static uint16_t control_task_volts_to_raw(float volts);
-static float control_task_millivolts_to_feedback_kv(uint16_t millivolts);
+static float control_task_millivolts_to_feedback_kv(int32_t millivolts);
 static float control_task_clamp(float value, float min_value, float max_value);
 
 void start_control_task(void *argument)
@@ -46,11 +49,11 @@ void start_control_task(void *argument)
 
 void control_task_entry(void *argument)
 {
-  ad5593r_handle_t ad5593r = {0};
+  ad5693r_handle_t ad5693r = {0};
+  ads1220_handle_t ads1220 = {0};
   pid_controller_t pid = {0};
   feedback_filter_t feedback_filter = {0};
   uint32_t fault_flags = CONTROL_FAULT_NONE;
-  float raw_feedback_kv = 0.0f;
   float feedback_kv = 0.0f;
   float dac_volts = 0.0f;
   uint16_t dac_raw = 0U;
@@ -69,9 +72,14 @@ void control_task_entry(void *argument)
   }
   feedback_filter_init(&feedback_filter, CONTROL_FEEDBACK_FILTER_ALPHA, 0.0f);
 
-  if (!control_task_init_ad5593r(&ad5593r))
+  if (!control_task_init_dac(&ad5693r))
   {
-    fault_flags |= CONTROL_FAULT_AD5593R_INIT;
+    fault_flags |= CONTROL_FAULT_DAC_INIT;
+  }
+
+  if (!control_task_init_adc(&ads1220))
+  {
+    fault_flags |= CONTROL_FAULT_ADC_INIT;
   }
 
   /* Start in standby: the output stays off until the operator confirms it on
@@ -96,42 +104,38 @@ void control_task_entry(void *argument)
       const float reference_kv =
           control_task_clamp(control_get_reference_kv(), CONTROL_REFERENCE_MIN_KV, CONTROL_REFERENCE_MAX_KV);
 
-      if (control_task_read_feedback(&ad5593r, &raw_feedback_kv))
+      if (control_task_read_feedback(&ads1220, &feedback_kv))
       {
-        feedback_kv = feedback_filter_update(&feedback_filter, raw_feedback_kv);
         const float correction_volts = pid_controller_update(&pid, reference_kv, feedback_kv, CONTROL_TASK_PERIOD_S);
         const pid_controller_state_t pid_state = pid_controller_get_state(&pid);
         dac_volts = control_task_reference_to_feedforward_volts(pid_state.active_setpoint) + correction_volts;
         dac_volts = control_task_clamp(dac_volts, CONTROL_DAC_MIN_VOLTS, CONTROL_DAC_MAX_VOLTS);
         dac_raw = control_task_volts_to_raw(dac_volts);
 
-        if (ad5593r_write_dac(&ad5593r, CONTROL_DAC_CHANNEL, dac_raw) != AD5593R_STATUS_OK)
+        if (ad5693r_write_dac(&ad5693r, dac_raw) != AD5693R_STATUS_OK)
         {
-          fault_flags |= CONTROL_FAULT_AD5593R_IO;
+          fault_flags |= CONTROL_FAULT_DAC_IO;
           control_set_loop_enabled(false);
         }
       }
       else
       {
-        fault_flags |= CONTROL_FAULT_AD5593R_IO;
+        fault_flags |= CONTROL_FAULT_ADC_IO;
         control_set_loop_enabled(false);
       }
     }
     else
     {
       dac_volts = CONTROL_DAC_MIN_VOLTS;
-      if (ad5593r.address_7bit != 0U)
+      if (ad5693r.address_7bit != 0U)
       {
-        (void)ad5593r_write_dac(&ad5593r, CONTROL_DAC_CHANNEL, 0U);
+        (void)ad5693r_write_dac(&ad5693r, 0U);
 
         /* Keep measuring in standby so the panel shows the output bleeding down
          * instead of freezing at the last controlled value. Transfer errors are
          * not latched here: they would lock out the operator over a reading that
          * has no effect on the output while it is off. */
-        if (control_task_read_feedback(&ad5593r, &raw_feedback_kv))
-        {
-          feedback_kv = feedback_filter_update(&feedback_filter, raw_feedback_kv);
-        }
+        (void)control_task_read_feedback(&ads1220, &feedback_kv);
       }
     }
 
@@ -140,22 +144,33 @@ void control_task_entry(void *argument)
   }
 }
 
-static bool control_task_init_ad5593r(ad5593r_handle_t *ad5593r)
+static bool control_task_init_dac(ad5693r_handle_t *ad5693r)
 {
-  const ad5593r_config_t config = {
+  const ad5693r_config_t config = {
       .i2c = &hi2c1,
-      .timeout_ms = AD5593R_DEFAULT_TIMEOUT_MS,
-      .vref_mv = AD5593R_DEFAULT_VREF_MV,
-      .dac_mask = CONTROL_DAC_MASK,
-      .adc_mask = CONTROL_ADC_MASK,
+      .timeout_ms = AD5693R_DEFAULT_TIMEOUT_MS,
   };
 
-  if (ad5593r_init(ad5593r, &config) != AD5593R_STATUS_OK)
+  if (ad5693r_init(ad5693r, &config) != AD5693R_STATUS_OK)
   {
     return false;
   }
 
-  return ad5593r_write_dac(ad5593r, CONTROL_DAC_CHANNEL, 0U) == AD5593R_STATUS_OK;
+  return ad5693r_write_dac(ad5693r, 0U) == AD5693R_STATUS_OK;
+}
+
+static bool control_task_init_adc(ads1220_handle_t *ads1220)
+{
+  const ads1220_config_t config = {
+      .spi = &hspi2,
+      .cs_port = ADS1220_CS_GPIO_Port,
+      .cs_pin = ADS1220_CS_Pin,
+      .timeout_ms = ADS1220_DEFAULT_TIMEOUT_MS,
+      .vref_mv = CONTROL_ADC_VREF_MV,
+      .conversion_time_ms = CONTROL_ADC_CONVERSION_MS,
+  };
+
+  return ads1220_init(ads1220, &config) == ADS1220_STATUS_OK;
 }
 
 static bool control_task_init_pid(pid_controller_t *pid)
@@ -182,30 +197,22 @@ static bool control_task_init_pid(pid_controller_t *pid)
   return true;
 }
 
-static bool control_task_read_feedback(ad5593r_handle_t *ad5593r, float *feedback_kv)
+static bool control_task_read_feedback(ads1220_handle_t *ads1220, float *feedback_kv)
 {
-  ad5593r_channel_sample_t sample = {0};
+  int32_t millivolts = 0;
 
-  if (ad5593r == NULL || feedback_kv == NULL)
+  if (ads1220 == NULL || feedback_kv == NULL)
   {
     return false;
   }
 
-  for (uint8_t attempt = 0U; attempt < AD5593R_CHANNEL_COUNT; ++attempt)
+  if (ads1220_read_millivolts(ads1220, &millivolts) != ADS1220_STATUS_OK)
   {
-    if (ad5593r_read_adc(ad5593r, &sample) != AD5593R_STATUS_OK)
-    {
-      return false;
-    }
-
-    if (sample.valid && sample.channel == CONTROL_ADC_CHANNEL)
-    {
-      *feedback_kv = control_task_millivolts_to_feedback_kv(sample.millivolts);
-      return true;
-    }
+    return false;
   }
 
-  return false;
+  *feedback_kv = control_task_millivolts_to_feedback_kv(millivolts);
+  return true;
 }
 
 static float control_task_reference_to_feedforward_volts(float reference_kv)
@@ -219,10 +226,10 @@ static float control_task_reference_to_feedforward_volts(float reference_kv)
 static uint16_t control_task_volts_to_raw(float volts)
 {
   const float clamped = control_task_clamp(volts, CONTROL_DAC_MIN_VOLTS, CONTROL_DAC_MAX_VOLTS);
-  return (uint16_t)(((clamped * (float)AD5593R_ADC_RAW_MAX) / CONTROL_DAC_MAX_VOLTS) + 0.5f);
+  return (uint16_t)(((clamped * (float)AD5693R_DAC_RAW_MAX) / CONTROL_DAC_MAX_VOLTS) + 0.5f);
 }
 
-static float control_task_millivolts_to_feedback_kv(uint16_t millivolts)
+static float control_task_millivolts_to_feedback_kv(int32_t millivolts)
 {
   const float volts = (float)millivolts / 1000.0f;
   return control_task_clamp((volts / CONTROL_DAC_MAX_VOLTS) * CONTROL_ADC_MAX_KV,

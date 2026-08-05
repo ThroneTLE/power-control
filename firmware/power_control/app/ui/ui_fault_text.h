@@ -11,7 +11,7 @@ extern "C" {
 /**
  * Number of distinct fault bits described by this module.
  */
-#define UI_FAULT_TEXT_COUNT 4U
+#define UI_FAULT_TEXT_COUNT 6U
 
 typedef struct
 {

@@ -5,20 +5,32 @@
 /* Ordered by severity: the first matching entry wins in the banner. */
 static const ui_fault_descriptor_t fault_table[UI_FAULT_TEXT_COUNT] = {
     {
-        CONTROL_FAULT_AD5593R_IO,
-        "E03",
-        "DAC/ADC I2C transfer failed",
-        "Check AD5593R wiring and power, then reset the fault.",
+        CONTROL_FAULT_ADC_IO,
+        "E04",
+        "ADC SPI transfer failed",
+        "Check ADS1220 wiring and power, then reset the fault.",
     },
     {
-        CONTROL_FAULT_AD5593R_INIT,
+        CONTROL_FAULT_DAC_IO,
+        "E05",
+        "DAC I2C transfer failed",
+        "Check AD5693R wiring and power, then reset the fault.",
+    },
+    {
+        CONTROL_FAULT_ADC_INIT,
         "E02",
-        "AD5593R not detected on I2C1",
+        "ADS1220 not detected on SPI2",
+        "Verify SPI2 connections and the ADS1220 supply.",
+    },
+    {
+        CONTROL_FAULT_DAC_INIT,
+        "E03",
+        "AD5693R not detected on I2C1",
         "Verify the I2C address strap and bus pull-ups.",
     },
     {
         CONTROL_FAULT_PID,
-        "E04",
+        "E06",
         "Controller gains rejected at startup",
         "Review PID limits in the firmware configuration.",
     },
