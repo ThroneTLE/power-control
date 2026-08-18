@@ -27,21 +27,18 @@
 #define CONTROL_ADC_RECOVERABLE_FAULTS (CONTROL_FAULT_ADC_INIT | CONTROL_FAULT_ADC_IO)
 
 #define CONTROL_PID_KP 0.5f
-#define CONTROL_PID_KI 0.4f
+#define CONTROL_PID_KI 0.2f
 #define CONTROL_PID_KD 0.0f
 #define CONTROL_PID_INTEGRAL_LIMIT (CONTROL_DAC_MAX_VOLTS / CONTROL_PID_KI)
 #define CONTROL_PID_CORRECTION_MIN_VOLTS (-CONTROL_DAC_MAX_VOLTS)
 #define CONTROL_PID_CORRECTION_MAX_VOLTS CONTROL_DAC_MAX_VOLTS
 #define CONTROL_SETPOINT_RATE_LIMIT 10.0f
-#define CONTROL_OUTPUT_RATE_LIMIT   10.0f
-#define CONTROL_PID_ERROR_DEADBAND_KV 0.0f
+#define CONTROL_OUTPUT_RATE_LIMIT   50.0f
+#define CONTROL_PID_ERROR_DEADBAND_KV 0.001f
 #define CONTROL_PID_INTEGRAL_ACTIVE_BAND_KV 0.010f
-#define CONTROL_VOLTAGE_HOLD_ENTER_KV 0.0005f
-#define CONTROL_VOLTAGE_HOLD_RELEASE_KV 0.001f
-#define CONTROL_VOLTAGE_HOLD_CONFIRM_SAMPLES 10U
 #define CONTROL_FEEDBACK_FILTER_SLOW_ALPHA 0.03125f
 #define CONTROL_FEEDBACK_FILTER_FAST_ALPHA 0.25f
-#define CONTROL_VOLTAGE_FILTER_FAST_THRESHOLD_KV 0.002f
+#define CONTROL_VOLTAGE_FILTER_FAST_THRESHOLD_KV 0.010f
 #define CONTROL_CURRENT_FILTER_FAST_THRESHOLD_MA 0.010f
 
 static bool control_task_init_dac(ad5693r_handle_t *ad5693r);
@@ -58,7 +55,6 @@ static float control_task_reference_to_feedforward_volts(float reference_kv);
 static uint16_t control_task_volts_to_raw(float volts);
 static float control_task_microvolts_to_feedback_kv(int32_t microvolts);
 static float control_task_microvolts_to_feedback_ma(int32_t microvolts);
-static float control_task_abs(float value);
 static float control_task_clamp(float value, float min_value, float max_value);
 
 void start_control_task(void *argument)
@@ -78,9 +74,6 @@ void control_task_entry(void *argument)
   float feedback_ma = 0.0f;
   float dac_volts = 0.0f;
   bool constant_current_mode = false;
-  bool voltage_hold_active = false;
-  float voltage_hold_reference_kv = 0.0f;
-  uint8_t voltage_hold_confirm_count = 0U;
   uint16_t dac_raw = 0U;
   bool loop_was_enabled = false;
   uint32_t last_adc_recovery_ms = 0U;
@@ -178,8 +171,6 @@ void control_task_entry(void *argument)
     if (loop_enabled && !loop_was_enabled)
     {
       pid_controller_reset(&pid, 0.0f, feedback_kv, feedback_kv);
-      voltage_hold_active = false;
-      voltage_hold_confirm_count = 0U;
     }
     loop_was_enabled = loop_enabled;
 
@@ -194,47 +185,15 @@ void control_task_entry(void *argument)
                                      &feedback_kv,
                                      &feedback_ma))
       {
-        const float voltage_error_kv = reference_kv - feedback_kv;
-
-        if (voltage_hold_active &&
-            (control_task_abs(reference_kv - voltage_hold_reference_kv) > CONTROL_VOLTAGE_HOLD_ENTER_KV ||
-             control_task_abs(voltage_error_kv) > CONTROL_VOLTAGE_HOLD_RELEASE_KV))
+        const float correction_volts =
+            pid_controller_update(&pid, reference_kv, feedback_kv, CONTROL_TASK_PERIOD_S);
+        const pid_controller_state_t pid_state = pid_controller_get_state(&pid);
+        const float feedforward_volts = control_task_reference_to_feedforward_volts(pid_state.active_setpoint);
+        const float requested_dac_volts = feedforward_volts + correction_volts;
+        dac_volts = control_task_clamp(requested_dac_volts, CONTROL_DAC_MIN_VOLTS, CONTROL_DAC_MAX_VOLTS);
+        if (dac_volts != requested_dac_volts)
         {
-          voltage_hold_active = false;
-          voltage_hold_confirm_count = 0U;
-        }
-
-        if (!voltage_hold_active)
-        {
-          const float correction_volts =
-              pid_controller_update(&pid, reference_kv, feedback_kv, CONTROL_TASK_PERIOD_S);
-          const pid_controller_state_t pid_state = pid_controller_get_state(&pid);
-          const float feedforward_volts = control_task_reference_to_feedforward_volts(pid_state.active_setpoint);
-          const float requested_dac_volts = feedforward_volts + correction_volts;
-          dac_volts = control_task_clamp(requested_dac_volts, CONTROL_DAC_MIN_VOLTS, CONTROL_DAC_MAX_VOLTS);
-          if (dac_volts != requested_dac_volts)
-          {
-            pid_controller_track_output(&pid, dac_volts - feedforward_volts);
-          }
-
-          if ((pid_state.flags & PID_CONTROLLER_FLAG_SETPOINT_RATE_LIMITED) == 0U &&
-              control_task_abs(voltage_error_kv) <= CONTROL_VOLTAGE_HOLD_ENTER_KV)
-          {
-            if (voltage_hold_confirm_count < CONTROL_VOLTAGE_HOLD_CONFIRM_SAMPLES)
-            {
-              ++voltage_hold_confirm_count;
-            }
-
-            if (voltage_hold_confirm_count >= CONTROL_VOLTAGE_HOLD_CONFIRM_SAMPLES)
-            {
-              voltage_hold_active = true;
-              voltage_hold_reference_kv = reference_kv;
-            }
-          }
-          else
-          {
-            voltage_hold_confirm_count = 0U;
-          }
+          pid_controller_track_output(&pid, dac_volts - feedforward_volts);
         }
         dac_raw = control_task_volts_to_raw(dac_volts);
 
@@ -264,8 +223,6 @@ void control_task_entry(void *argument)
     else
     {
       control_task_set_power_enabled(false);
-      voltage_hold_active = false;
-      voltage_hold_confirm_count = 0U;
       dac_volts = CONTROL_DAC_MIN_VOLTS;
       if (ad5693r.address_7bit != 0U)
       {
@@ -423,11 +380,6 @@ static float control_task_microvolts_to_feedback_ma(int32_t microvolts)
   return control_task_clamp((volts / CONTROL_DAC_MAX_VOLTS) * CONTROL_ADC_MAX_MA,
                             0.0f,
                             CONTROL_ADC_MAX_MA);
-}
-
-static float control_task_abs(float value)
-{
-  return (value >= 0.0f) ? value : -value;
 }
 
 static float control_task_clamp(float value, float min_value, float max_value)
