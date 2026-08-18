@@ -7,7 +7,7 @@ extern "C" {
 
 #include <stdint.h>
 
-#define FEEDBACK_FILTER_MEDIAN_WINDOW 5U
+#define FEEDBACK_FILTER_MEDIAN_WINDOW 21U
 
 typedef struct
 {

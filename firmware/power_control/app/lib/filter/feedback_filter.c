@@ -5,7 +5,7 @@
 
 static float feedback_filter_clamp_alpha(float alpha);
 static float feedback_filter_abs(float value);
-static float feedback_filter_median5(const float values[FEEDBACK_FILTER_MEDIAN_WINDOW]);
+static float feedback_filter_median(const float values[FEEDBACK_FILTER_MEDIAN_WINDOW]);
 
 void feedback_filter_init(feedback_filter_t *filter,
                           float slow_alpha,
@@ -59,7 +59,7 @@ float feedback_filter_update(feedback_filter_t *filter, float input)
 
   filter->samples[filter->next_index] = input;
   filter->next_index = (uint8_t)((filter->next_index + 1U) % FEEDBACK_FILTER_MEDIAN_WINDOW);
-  median = feedback_filter_median5(filter->samples);
+  median = feedback_filter_median(filter->samples);
   delta = median - filter->output;
   alpha = (feedback_filter_abs(delta) >= filter->fast_threshold) ? filter->fast_alpha : filter->slow_alpha;
   filter->output += alpha * delta;
@@ -112,7 +112,7 @@ static float feedback_filter_abs(float value)
   return (value >= 0.0f) ? value : -value;
 }
 
-static float feedback_filter_median5(const float values[FEEDBACK_FILTER_MEDIAN_WINDOW])
+static float feedback_filter_median(const float values[FEEDBACK_FILTER_MEDIAN_WINDOW])
 {
   float sorted[FEEDBACK_FILTER_MEDIAN_WINDOW];
 
