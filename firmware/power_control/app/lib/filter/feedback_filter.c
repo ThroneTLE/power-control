@@ -4,6 +4,7 @@
 #define FEEDBACK_FILTER_ALPHA_MAX 1.0f
 
 static float feedback_filter_clamp_alpha(float alpha);
+static float feedback_filter_median5(const float values[FEEDBACK_FILTER_MEDIAN_WINDOW]);
 
 void feedback_filter_init(feedback_filter_t *filter, float alpha, float initial_value)
 {
@@ -13,53 +14,37 @@ void feedback_filter_init(feedback_filter_t *filter, float alpha, float initial_
   }
 
   filter->alpha = feedback_filter_clamp_alpha(alpha);
-  filter->initial_value = initial_value;
-  for (uint8_t i = 0U; i < FEEDBACK_FILTER_AVERAGE_WINDOW; ++i)
+  for (uint8_t i = 0U; i < FEEDBACK_FILTER_MEDIAN_WINDOW; ++i)
   {
     filter->samples[i] = initial_value;
   }
-  filter->sum = 0.0f;
   filter->output = initial_value;
-  filter->sample_count = 0U;
   filter->next_index = 0U;
   filter->initialized = 0U;
 }
 
 float feedback_filter_update(feedback_filter_t *filter, float input)
 {
-  float average = input;
-
   if (filter == 0)
   {
     return input;
   }
 
-  if (filter->sample_count < FEEDBACK_FILTER_AVERAGE_WINDOW)
-  {
-    filter->samples[filter->next_index] = input;
-    filter->sum += input;
-    filter->sample_count++;
-  }
-  else
-  {
-    filter->sum -= filter->samples[filter->next_index];
-    filter->samples[filter->next_index] = input;
-    filter->sum += input;
-  }
-
-  filter->next_index = (uint8_t)((filter->next_index + 1U) % FEEDBACK_FILTER_AVERAGE_WINDOW);
-  average = filter->sum / (float)filter->sample_count;
-
   if (filter->initialized == 0U)
   {
-    filter->output = average;
+    for (uint8_t i = 0U; i < FEEDBACK_FILTER_MEDIAN_WINDOW; ++i)
+    {
+      filter->samples[i] = input;
+    }
+    filter->output = input;
+    filter->next_index = 0U;
     filter->initialized = 1U;
-  }
-  else
-  {
-    filter->output += filter->alpha * (average - filter->output);
+    return filter->output;
   }
 
+  filter->samples[filter->next_index] = input;
+  filter->next_index = (uint8_t)((filter->next_index + 1U) % FEEDBACK_FILTER_MEDIAN_WINDOW);
+  filter->output += filter->alpha * (feedback_filter_median5(filter->samples) - filter->output);
   return filter->output;
 }
 
@@ -80,13 +65,11 @@ void feedback_filter_reset(feedback_filter_t *filter, float value)
     return;
   }
 
-  for (uint8_t i = 0U; i < FEEDBACK_FILTER_AVERAGE_WINDOW; ++i)
+  for (uint8_t i = 0U; i < FEEDBACK_FILTER_MEDIAN_WINDOW; ++i)
   {
     filter->samples[i] = value;
   }
-  filter->sum = 0.0f;
   filter->output = value;
-  filter->sample_count = 0U;
   filter->next_index = 0U;
   filter->initialized = 0U;
 }
@@ -104,4 +87,29 @@ static float feedback_filter_clamp_alpha(float alpha)
   }
 
   return alpha;
+}
+
+static float feedback_filter_median5(const float values[FEEDBACK_FILTER_MEDIAN_WINDOW])
+{
+  float sorted[FEEDBACK_FILTER_MEDIAN_WINDOW];
+
+  for (uint8_t i = 0U; i < FEEDBACK_FILTER_MEDIAN_WINDOW; ++i)
+  {
+    sorted[i] = values[i];
+  }
+
+  for (uint8_t i = 1U; i < FEEDBACK_FILTER_MEDIAN_WINDOW; ++i)
+  {
+    const float value = sorted[i];
+    uint8_t j = i;
+
+    while (j > 0U && sorted[j - 1U] > value)
+    {
+      sorted[j] = sorted[j - 1U];
+      --j;
+    }
+    sorted[j] = value;
+  }
+
+  return sorted[FEEDBACK_FILTER_MEDIAN_WINDOW / 2U];
 }

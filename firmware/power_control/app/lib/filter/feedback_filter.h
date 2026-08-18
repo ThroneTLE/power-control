@@ -7,16 +7,13 @@ extern "C" {
 
 #include <stdint.h>
 
-#define FEEDBACK_FILTER_AVERAGE_WINDOW 10U
+#define FEEDBACK_FILTER_MEDIAN_WINDOW 5U
 
 typedef struct
 {
   float alpha;
-  float initial_value;
-  float samples[FEEDBACK_FILTER_AVERAGE_WINDOW];
-  float sum;
+  float samples[FEEDBACK_FILTER_MEDIAN_WINDOW];
   float output;
-  uint8_t sample_count;
   uint8_t next_index;
   uint8_t initialized;
 } feedback_filter_t;
