@@ -36,6 +36,7 @@ static void ui_numpad_backspace(void);
 static void ui_numpad_refresh(void);
 static bool ui_numpad_parse(float *value_out);
 static void ui_numpad_format_initial(void);
+static int32_t ui_numpad_decimal_scale(void);
 
 bool ui_numpad_open(const ui_numpad_config_t *config)
 {
@@ -257,8 +258,9 @@ static void ui_numpad_refresh(void)
   float value = 0.0f;
   const bool valid = ui_numpad_parse(&value);
   const char *unit = (numpad.config.unit != NULL) ? numpad.config.unit : "";
-  const int32_t min_centi = (int32_t)((numpad.config.min_kv * 100.0f) + 0.5f);
-  const int32_t max_centi = (int32_t)((numpad.config.max_kv * 100.0f) + 0.5f);
+  const int32_t decimal_scale = ui_numpad_decimal_scale();
+  const int32_t min_scaled = (int32_t)((numpad.config.min_kv * (float)decimal_scale) + 0.5f);
+  const int32_t max_scaled = (int32_t)((numpad.config.max_kv * (float)decimal_scale) + 0.5f);
 
   if (numpad.entry_label != NULL)
   {
@@ -271,13 +273,26 @@ static void ui_numpad_refresh(void)
 
   if (numpad.hint_label != NULL)
   {
-    lv_label_set_text_fmt(numpad.hint_label,
-                          "Range %ld.%02ld - %ld.%02ld %s",
-                          (long)(min_centi / 100),
-                          (long)(min_centi % 100),
-                          (long)(max_centi / 100),
-                          (long)(max_centi % 100),
-                          unit);
+    if (numpad.config.decimals == 0U)
+    {
+      lv_label_set_text_fmt(numpad.hint_label,
+                            "Range %ld - %ld %s",
+                            (long)min_scaled,
+                            (long)max_scaled,
+                            unit);
+    }
+    else
+    {
+      lv_label_set_text_fmt(numpad.hint_label,
+                            "Range %ld.%0*ld - %ld.%0*ld %s",
+                            (long)(min_scaled / decimal_scale),
+                            (int)numpad.config.decimals,
+                            (long)(min_scaled % decimal_scale),
+                            (long)(max_scaled / decimal_scale),
+                            (int)numpad.config.decimals,
+                            (long)(max_scaled % decimal_scale),
+                            unit);
+    }
   }
 
   if (numpad.accept_button != NULL)
@@ -352,7 +367,8 @@ static bool ui_numpad_parse(float *value_out)
 
 static void ui_numpad_format_initial(void)
 {
-  const int32_t scaled = (int32_t)((numpad.config.initial_kv * 100.0f) + 0.5f);
+  const int32_t decimal_scale = ui_numpad_decimal_scale();
+  const int32_t scaled = (int32_t)((numpad.config.initial_kv * (float)decimal_scale) + 0.5f);
 
   if (scaled <= 0)
   {
@@ -360,9 +376,29 @@ static void ui_numpad_format_initial(void)
     return;
   }
 
-  lv_snprintf(numpad.buffer,
-              sizeof(numpad.buffer),
-              "%ld.%02ld",
-              (long)(scaled / 100),
-              (long)(scaled % 100));
+  if (numpad.config.decimals == 0U)
+  {
+    lv_snprintf(numpad.buffer, sizeof(numpad.buffer), "%ld", (long)scaled);
+  }
+  else
+  {
+    lv_snprintf(numpad.buffer,
+                sizeof(numpad.buffer),
+                "%ld.%0*ld",
+                (long)(scaled / decimal_scale),
+                (int)numpad.config.decimals,
+                (long)(scaled % decimal_scale));
+  }
+}
+
+static int32_t ui_numpad_decimal_scale(void)
+{
+  int32_t scale = 1;
+
+  for (uint8_t index = 0U; index < numpad.config.decimals; ++index)
+  {
+    scale *= 10;
+  }
+
+  return scale;
 }

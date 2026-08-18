@@ -14,11 +14,14 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define UI_SETPOINT_MIN_KV   0.0f
-#define UI_SETPOINT_MAX_KV   5.0f
-#define UI_SETPOINT_MIN_CKV  0
-#define UI_SETPOINT_MAX_CKV  500
-#define UI_SETPOINT_STEP_CKV 10
+#define UI_SETPOINT_MIN_KV       0.0f
+#define UI_SETPOINT_MAX_KV       5.0f
+#define UI_SETPOINT_SCALE        10000
+#define UI_SETPOINT_MIN_UNITS    0
+#define UI_SETPOINT_MAX_UNITS    (5 * UI_SETPOINT_SCALE)
+#define UI_SETPOINT_STEP_UNITS   (UI_SETPOINT_SCALE / 10)
+#define UI_FEEDBACK_SCALE        100000
+#define UI_DAC_SCALE             100000
 
 #define UI_TREND_POINTS 150U
 #define UI_TREND_MAX_MV 5000
@@ -88,8 +91,9 @@ static lv_obj_t *ui_metric_create(lv_obj_t *parent,
 static void ui_apply_banner(uint32_t fault_flags, bool loop_enabled);
 static void ui_apply_status(bool loop_enabled, uint32_t fault_flags);
 static int32_t ui_kv_to_millivolt_scale(float kv);
-static int32_t ui_kv_to_centikv(float kv);
-static int32_t ui_clamp_centikv(int32_t centikv);
+static int32_t ui_kv_to_setpoint_units(float kv);
+static int32_t ui_clamp_setpoint_units(int32_t units);
+static int32_t ui_float_to_nonnegative_units(float value, int32_t scale);
 static bool ui_modal_active(void);
 
 void ui_screen_main_create(lv_display_t *display)
@@ -275,7 +279,7 @@ static void ui_build_monitor_page(lv_obj_t *page)
   (void)ui_caption_create(readout_card, "OUTPUT VOLTAGE");
 
   ui.feedback_value = lv_label_create(readout_card);
-  lv_label_set_text(ui.feedback_value, "0.000 kV");
+  lv_label_set_text(ui.feedback_value, "0.00000 kV");
   lv_obj_set_style_text_font(ui.feedback_value, UI_FONT_READOUT, 0);
   lv_obj_set_style_text_color(ui.feedback_value, UI_COLOR_FEEDBACK, 0);
 
@@ -296,7 +300,7 @@ static void ui_build_monitor_page(lv_obj_t *page)
 
   ui.feedback_bar = lv_bar_create(readout_card);
   lv_obj_set_size(ui.feedback_bar, LV_PCT(100), 12);
-  lv_bar_set_range(ui.feedback_bar, UI_SETPOINT_MIN_CKV, UI_SETPOINT_MAX_CKV);
+  lv_bar_set_range(ui.feedback_bar, UI_SETPOINT_MIN_UNITS, UI_SETPOINT_MAX_UNITS);
   lv_bar_set_value(ui.feedback_bar, 0, LV_ANIM_OFF);
   lv_obj_set_style_bg_color(ui.feedback_bar, UI_COLOR_SURFACE_ALT, 0);
   lv_obj_set_style_bg_color(ui.feedback_bar, UI_COLOR_FEEDBACK, LV_PART_INDICATOR);
@@ -313,8 +317,8 @@ static void ui_build_monitor_page(lv_obj_t *page)
 
   /* Font sizes chosen so all three cards still fit when the 40 px alarm
    * banner pushes the row down. */
-  ui.setpoint_value = ui_metric_create(side_column, "SETPOINT", "0.00 kV", UI_FONT_VALUE, UI_COLOR_SETPOINT);
-  ui.dac_value = ui_metric_create(side_column, "DAC OUTPUT", "0.000 V", UI_FONT_H2, UI_COLOR_TEXT);
+  ui.setpoint_value = ui_metric_create(side_column, "SETPOINT", "0.0000 kV", UI_FONT_VALUE, UI_COLOR_SETPOINT);
+  ui.dac_value = ui_metric_create(side_column, "DAC OUTPUT", "0.00000 V", UI_FONT_H2, UI_COLOR_TEXT);
   ui.error_value = ui_metric_create(side_column, "ERROR", "0.000 kV", UI_FONT_H2, UI_COLOR_TEXT_DIM);
 
   /* Bottom row: setpoint controls and the HV enable interlock. */
@@ -352,8 +356,8 @@ static void ui_build_monitor_page(lv_obj_t *page)
 
   ui.setpoint_slider = lv_slider_create(control_card);
   lv_obj_set_size(ui.setpoint_slider, LV_PCT(100), 22);
-  lv_slider_set_range(ui.setpoint_slider, UI_SETPOINT_MIN_CKV, UI_SETPOINT_MAX_CKV);
-  lv_slider_set_value(ui.setpoint_slider, UI_SETPOINT_MIN_CKV, LV_ANIM_OFF);
+  lv_slider_set_range(ui.setpoint_slider, UI_SETPOINT_MIN_UNITS, UI_SETPOINT_MAX_UNITS);
+  lv_slider_set_value(ui.setpoint_slider, UI_SETPOINT_MIN_UNITS, LV_ANIM_OFF);
   lv_obj_set_style_bg_color(ui.setpoint_slider, UI_COLOR_SURFACE_ALT, 0);
   lv_obj_set_style_bg_color(ui.setpoint_slider, UI_COLOR_SETPOINT, LV_PART_INDICATOR);
   lv_obj_set_style_bg_color(ui.setpoint_slider, UI_COLOR_TEXT, LV_PART_KNOB);
@@ -373,14 +377,14 @@ static void ui_build_monitor_page(lv_obj_t *page)
   lv_obj_add_event_cb(minus_button,
                       ui_setpoint_step_event,
                       LV_EVENT_CLICKED,
-                      (void *)(intptr_t)(-UI_SETPOINT_STEP_CKV));
+                      (void *)(intptr_t)(-UI_SETPOINT_STEP_UNITS));
 
   plus_button = ui_button_create(step_row, LV_SYMBOL_PLUS " 0.10", UI_BUTTON_NEUTRAL, UI_FONT_BODY, NULL);
   lv_obj_set_size(plus_button, 132, LV_PCT(100));
   lv_obj_add_event_cb(plus_button,
                       ui_setpoint_step_event,
                       LV_EVENT_CLICKED,
-                      (void *)(intptr_t)UI_SETPOINT_STEP_CKV);
+                      (void *)(intptr_t)UI_SETPOINT_STEP_UNITS);
 
   keypad_button = ui_button_create(step_row, LV_SYMBOL_EDIT "  KEYPAD", UI_BUTTON_PRIMARY, UI_FONT_BODY, NULL);
   lv_obj_set_height(keypad_button, LV_PCT(100));
@@ -603,10 +607,11 @@ static lv_obj_t *ui_metric_create(lv_obj_t *parent,
 
 void ui_screen_main_update(const control_snapshot_t *snapshot)
 {
-  int32_t setpoint_ckv = 0;
+  int32_t setpoint_units = 0;
+  int32_t feedback_units = 0;
+  int32_t dac_units = 0;
   int32_t feedback_mv = 0;
   int32_t setpoint_mv = 0;
-  int32_t dac_mv = 0;
   int32_t error_mv = 0;
   int32_t current_ua = 0;
 
@@ -615,10 +620,11 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
     return;
   }
 
-  setpoint_ckv = ui_kv_to_centikv(snapshot->reference_kv);
+  setpoint_units = ui_kv_to_setpoint_units(snapshot->reference_kv);
+  feedback_units = ui_float_to_nonnegative_units(snapshot->feedback_kv, UI_FEEDBACK_SCALE);
+  dac_units = ui_float_to_nonnegative_units(snapshot->dac_volts, UI_DAC_SCALE);
   setpoint_mv = ui_kv_to_millivolt_scale(snapshot->reference_kv);
   feedback_mv = ui_kv_to_millivolt_scale(snapshot->feedback_kv);
-  dac_mv = (int32_t)((snapshot->dac_volts * 1000.0f) + ((snapshot->dac_volts < 0.0f) ? -0.5f : 0.5f));
   error_mv = setpoint_mv - feedback_mv;
   current_ua = (int32_t)((snapshot->feedback_ma * 1000.0f) + 0.5f);
 
@@ -628,14 +634,14 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
   if (ui.feedback_value != NULL)
   {
     lv_label_set_text_fmt(ui.feedback_value,
-                          "%ld.%03ld kV",
-                          (long)(feedback_mv / 1000),
-                          (long)(feedback_mv % 1000));
+                          "%ld.%05ld kV",
+                          (long)(feedback_units / UI_FEEDBACK_SCALE),
+                          (long)(feedback_units % UI_FEEDBACK_SCALE));
   }
 
   if (ui.feedback_bar != NULL)
   {
-    lv_bar_set_value(ui.feedback_bar, ui_kv_to_centikv(snapshot->feedback_kv), LV_ANIM_OFF);
+    lv_bar_set_value(ui.feedback_bar, ui_kv_to_setpoint_units(snapshot->feedback_kv), LV_ANIM_OFF);
   }
 
   if (ui.current_value != NULL)
@@ -649,14 +655,17 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
   if (ui.setpoint_value != NULL)
   {
     lv_label_set_text_fmt(ui.setpoint_value,
-                          "%ld.%02ld kV",
-                          (long)(setpoint_ckv / 100),
-                          (long)(setpoint_ckv % 100));
+                          "%ld.%04ld kV",
+                          (long)(setpoint_units / UI_SETPOINT_SCALE),
+                          (long)(setpoint_units % UI_SETPOINT_SCALE));
   }
 
   if (ui.dac_value != NULL)
   {
-    lv_label_set_text_fmt(ui.dac_value, "%ld.%03ld V", (long)(dac_mv / 1000), (long)(dac_mv % 1000));
+    lv_label_set_text_fmt(ui.dac_value,
+                          "%ld.%05ld V",
+                          (long)(dac_units / UI_DAC_SCALE),
+                          (long)(dac_units % UI_DAC_SCALE));
   }
 
   if (ui.error_value != NULL)
@@ -676,9 +685,9 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
   /* Do not fight the operator: skip the echo while the knob is being dragged. */
   if (ui.setpoint_slider != NULL && !ui_modal_active() &&
       lv_tick_elaps(ui.slider_touch_tick) > UI_SLIDER_HOLD_MS &&
-      lv_slider_get_value(ui.setpoint_slider) != setpoint_ckv)
+      lv_slider_get_value(ui.setpoint_slider) != setpoint_units)
   {
-    lv_slider_set_value(ui.setpoint_slider, setpoint_ckv, LV_ANIM_OFF);
+    lv_slider_set_value(ui.setpoint_slider, setpoint_units, LV_ANIM_OFF);
   }
 
   if (ui.power_switch != NULL && ui.power_state_label != NULL)
@@ -732,11 +741,11 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
   if (ui.trend_readout != NULL)
   {
     lv_label_set_text_fmt(ui.trend_readout,
-                          "SP %ld.%02ld kV   PV %ld.%03ld kV",
-                          (long)(setpoint_ckv / 100),
-                          (long)(setpoint_ckv % 100),
-                          (long)(feedback_mv / 1000),
-                          (long)(feedback_mv % 1000));
+                          "SP %ld.%04ld kV   PV %ld.%05ld kV",
+                          (long)(setpoint_units / UI_SETPOINT_SCALE),
+                          (long)(setpoint_units % UI_SETPOINT_SCALE),
+                          (long)(feedback_units / UI_FEEDBACK_SCALE),
+                          (long)(feedback_units % UI_FEEDBACK_SCALE));
   }
 
   if (ui.diag_raw_label != NULL)
@@ -904,16 +913,17 @@ static void ui_setpoint_slider_event(lv_event_t *event)
   }
 
   ui.slider_touch_tick = lv_tick_get();
-  control_set_reference_kv((float)ui_clamp_centikv(lv_slider_get_value(slider)) / 100.0f);
+  control_set_reference_kv((float)ui_clamp_setpoint_units(lv_slider_get_value(slider)) /
+                           (float)UI_SETPOINT_SCALE);
 }
 
 static void ui_setpoint_step_event(lv_event_t *event)
 {
   const int32_t step = (int32_t)(intptr_t)lv_event_get_user_data(event);
-  const int32_t current = ui_kv_to_centikv(control_get_reference_kv());
-  const int32_t next = ui_clamp_centikv(current + step);
+  const int32_t current = ui_kv_to_setpoint_units(control_get_reference_kv());
+  const int32_t next = ui_clamp_setpoint_units(current + step);
 
-  control_set_reference_kv((float)next / 100.0f);
+  control_set_reference_kv((float)next / (float)UI_SETPOINT_SCALE);
 
   if (ui.setpoint_slider != NULL)
   {
@@ -930,7 +940,7 @@ static void ui_numpad_button_event(lv_event_t *event)
       .initial_kv = control_get_reference_kv(),
       .min_kv = UI_SETPOINT_MIN_KV,
       .max_kv = UI_SETPOINT_MAX_KV,
-      .decimals = 2U,
+      .decimals = 4U,
       .on_accept = ui_numpad_accepted,
       .user_data = NULL,
   };
@@ -954,7 +964,7 @@ static void ui_numpad_accepted(float value_kv, void *user_data)
   if (ui.setpoint_slider != NULL)
   {
     ui.slider_touch_tick = 0U;
-    lv_slider_set_value(ui.setpoint_slider, ui_kv_to_centikv(value_kv), LV_ANIM_ON);
+    lv_slider_set_value(ui.setpoint_slider, ui_kv_to_setpoint_units(value_kv), LV_ANIM_ON);
   }
 }
 
@@ -994,7 +1004,7 @@ static void ui_power_switch_event(lv_event_t *event)
   }
 
   {
-    const int32_t setpoint_ckv = ui_kv_to_centikv(snapshot.reference_kv);
+    const int32_t setpoint_units = ui_kv_to_setpoint_units(snapshot.reference_kv);
     static char message[96];
     const ui_confirm_config_t request = {
         .title = "Energise high voltage?",
@@ -1007,9 +1017,9 @@ static void ui_power_switch_event(lv_event_t *event)
 
     lv_snprintf(message,
                 sizeof(message),
-                "The output will ramp toward %ld.%02ld kV. Confirm the load is safe to energise.",
-                (long)(setpoint_ckv / 100),
-                (long)(setpoint_ckv % 100));
+                "The output will ramp toward %ld.%04ld kV. Confirm the load is safe to energise.",
+                (long)(setpoint_units / UI_SETPOINT_SCALE),
+                (long)(setpoint_units % UI_SETPOINT_SCALE));
 
     (void)ui_confirm_open(&request);
   }
@@ -1073,24 +1083,34 @@ static int32_t ui_kv_to_millivolt_scale(float kv)
   return millivolts;
 }
 
-static int32_t ui_kv_to_centikv(float kv)
+static int32_t ui_kv_to_setpoint_units(float kv)
 {
-  return ui_clamp_centikv((int32_t)((kv * 100.0f) + 0.5f));
+  return ui_clamp_setpoint_units((int32_t)((kv * (float)UI_SETPOINT_SCALE) + 0.5f));
 }
 
-static int32_t ui_clamp_centikv(int32_t centikv)
+static int32_t ui_clamp_setpoint_units(int32_t units)
 {
-  if (centikv < UI_SETPOINT_MIN_CKV)
+  if (units < UI_SETPOINT_MIN_UNITS)
   {
-    return UI_SETPOINT_MIN_CKV;
+    return UI_SETPOINT_MIN_UNITS;
   }
 
-  if (centikv > UI_SETPOINT_MAX_CKV)
+  if (units > UI_SETPOINT_MAX_UNITS)
   {
-    return UI_SETPOINT_MAX_CKV;
+    return UI_SETPOINT_MAX_UNITS;
   }
 
-  return centikv;
+  return units;
+}
+
+static int32_t ui_float_to_nonnegative_units(float value, int32_t scale)
+{
+  if (value <= 0.0f)
+  {
+    return 0;
+  }
+
+  return (int32_t)((value * (float)scale) + 0.5f);
 }
 
 static bool ui_modal_active(void)
