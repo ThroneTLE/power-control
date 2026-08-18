@@ -32,10 +32,13 @@
 #define CONTROL_PID_INTEGRAL_LIMIT (CONTROL_DAC_MAX_VOLTS / CONTROL_PID_KI)
 #define CONTROL_PID_CORRECTION_MIN_VOLTS (-CONTROL_DAC_MAX_VOLTS)
 #define CONTROL_PID_CORRECTION_MAX_VOLTS CONTROL_DAC_MAX_VOLTS
-#define CONTROL_SETPOINT_RATE_LIMIT 5.0f
-#define CONTROL_OUTPUT_RATE_LIMIT   5.0f
+#define CONTROL_SETPOINT_RATE_LIMIT 10.0f
+#define CONTROL_OUTPUT_RATE_LIMIT   10.0f
 #define CONTROL_PID_ERROR_DEADBAND_KV 0.002f
-#define CONTROL_FEEDBACK_FILTER_ALPHA 0.0625f
+#define CONTROL_FEEDBACK_FILTER_SLOW_ALPHA 0.03125f
+#define CONTROL_FEEDBACK_FILTER_FAST_ALPHA 0.25f
+#define CONTROL_VOLTAGE_FILTER_FAST_THRESHOLD_KV 0.010f
+#define CONTROL_CURRENT_FILTER_FAST_THRESHOLD_MA 0.010f
 
 static bool control_task_init_dac(ad5693r_handle_t *ad5693r);
 static bool control_task_init_adc(ads1220_handle_t *ads1220);
@@ -89,8 +92,16 @@ void control_task_entry(void *argument)
   {
     fault_flags |= CONTROL_FAULT_PID;
   }
-  feedback_filter_init(&voltage_filter, CONTROL_FEEDBACK_FILTER_ALPHA, 0.0f);
-  feedback_filter_init(&current_filter, CONTROL_FEEDBACK_FILTER_ALPHA, 0.0f);
+  feedback_filter_init(&voltage_filter,
+                       CONTROL_FEEDBACK_FILTER_SLOW_ALPHA,
+                       CONTROL_FEEDBACK_FILTER_FAST_ALPHA,
+                       CONTROL_VOLTAGE_FILTER_FAST_THRESHOLD_KV,
+                       0.0f);
+  feedback_filter_init(&current_filter,
+                       CONTROL_FEEDBACK_FILTER_SLOW_ALPHA,
+                       CONTROL_FEEDBACK_FILTER_FAST_ALPHA,
+                       CONTROL_CURRENT_FILTER_FAST_THRESHOLD_MA,
+                       0.0f);
 
   if (!control_task_init_dac(&ad5693r))
   {

@@ -11,14 +11,20 @@ extern "C" {
 
 typedef struct
 {
-  float alpha;
+  float slow_alpha;
+  float fast_alpha;
+  float fast_threshold;
   float samples[FEEDBACK_FILTER_MEDIAN_WINDOW];
   float output;
   uint8_t next_index;
   uint8_t initialized;
 } feedback_filter_t;
 
-void feedback_filter_init(feedback_filter_t *filter, float alpha, float initial_value);
+void feedback_filter_init(feedback_filter_t *filter,
+                          float slow_alpha,
+                          float fast_alpha,
+                          float fast_threshold,
+                          float initial_value);
 float feedback_filter_update(feedback_filter_t *filter, float input);
 float feedback_filter_get_output(const feedback_filter_t *filter);
 void feedback_filter_reset(feedback_filter_t *filter, float value);
