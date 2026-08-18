@@ -34,11 +34,34 @@ extern "C" {
 
 /* USER CODE BEGIN Private defines */
 
+enum
+{
+  POWER_FATAL_NONE = 0U,
+  POWER_FATAL_ERROR_HANDLER = 1U,
+  POWER_FATAL_NMI = 2U,
+  POWER_FATAL_HARDFAULT = 3U,
+  POWER_FATAL_MEMMANAGE = 4U,
+  POWER_FATAL_BUSFAULT = 5U,
+  POWER_FATAL_USAGEFAULT = 6U,
+  POWER_FATAL_STACK_OVERFLOW = 7U,
+  POWER_FATAL_MALLOC_FAILED = 8U,
+  POWER_FATAL_ASSERT = 9U,
+  POWER_FATAL_LVGL_ASSERT = 10U
+};
+
 /* USER CODE END Private defines */
 
 void MX_GPIO_Init(void);
 
 /* USER CODE BEGIN Prototypes */
+
+extern volatile uint32_t g_power_fatal_reason;
+extern volatile uint32_t g_power_fatal_cfsr;
+extern volatile uint32_t g_power_fatal_hfsr;
+extern volatile uint32_t g_power_fatal_bfar;
+extern volatile uint32_t g_power_fatal_mmfar;
+
+void power_output_emergency_off(uint32_t reason);
 
 /* USER CODE END Prototypes */
 

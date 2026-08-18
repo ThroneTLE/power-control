@@ -27,6 +27,8 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+#include "gpio.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,6 +48,8 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
+
+const char * volatile g_power_fatal_task_name = NULL;
 
 /* USER CODE END Variables */
 /* Definitions for defaultTask */
@@ -96,7 +100,8 @@ void vApplicationStackOverflowHook(xTaskHandle xTask, char *pcTaskName)
     * outside its stack, so continuing would corrupt whatever sits next to it.
     * Break here under the debugger and read pcTaskName to identify the task. */
    (void)xTask;
-   (void)pcTaskName;
+   g_power_fatal_task_name = pcTaskName;
+   power_output_emergency_off(POWER_FATAL_STACK_OVERFLOW);
    taskDISABLE_INTERRUPTS();
    for (;;)
    {
@@ -120,6 +125,7 @@ void vApplicationMallocFailedHook(void)
 
    /* Halt: a failed allocation at startup means a task or queue was never
     * created, which would otherwise show up as a silently dead task. */
+   power_output_emergency_off(POWER_FATAL_MALLOC_FAILED);
    taskDISABLE_INTERRUPTS();
    for (;;)
    {

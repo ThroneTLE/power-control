@@ -231,6 +231,19 @@ SECTIONS
   PROVIDE( __bss_start = __tbss_start );
   PROVIDE( __bss_size = __bss_end - __bss_start );
 
+  /* LVGL creates hundreds of short-lived draw descriptors while rendering the
+     trend chart. Keep its private allocator in AXI SRAM so those peak
+     allocations do not consume DTCM used by FreeRTOS stacks and globals. */
+  .lvgl_heap (NOLOAD) : ALIGN(32)
+  {
+    . = ALIGN(32);
+    __lvgl_heap_start__ = .;
+    *(.lvgl_heap)
+    *(.lvgl_heap*)
+    . = ALIGN(32);
+    __lvgl_heap_end__ = .;
+  } >RAM_D1
+
   .sdram (NOLOAD) : ALIGN(32)
   {
     . = ALIGN(32);

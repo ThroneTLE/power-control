@@ -9,8 +9,8 @@
  *   REG1 = 0xC4: 1000 SPS, normal mode, single-shot conversion (CM = 1)
  *   REG2 = 0x40: external reference on REFP0/REFN0
  *   REG3 = 0x00: IDACs off
- * The board feeds a 0 V to 5 V feedback divider into AIN0 with an external
- * 5 V reference, so full scale maps to 5 V. */
+ * The board feeds 0 V to 5 V voltage and current feedback into AIN0 and AIN1
+ * respectively, with an external 5 V reference. */
 static const uint8_t ads1220_config_registers[ADS1220_REGISTER_COUNT] = {
     ADS1220_REG0_MUX_AIN0_AVSS | ADS1220_REG0_GAIN_1 | 0U,
     ADS1220_REG1_DR_1000SPS | ADS1220_REG1_MODE_NORMAL | ADS1220_REG1_CM_SINGLE_SHOT,
@@ -30,6 +30,7 @@ static ads1220_status_t ads1220_read_registers(ads1220_handle_t *device,
                                                uint8_t start_register,
                                                uint8_t *data,
                                                size_t count);
+static ads1220_status_t ads1220_select_input(ads1220_handle_t *device, ads1220_input_t input);
 
 ads1220_status_t ads1220_init(ads1220_handle_t *device, const ads1220_config_t *config)
 {
@@ -51,6 +52,7 @@ ads1220_status_t ads1220_init(ads1220_handle_t *device, const ads1220_config_t *
   device->conversion_time_ms = config->conversion_time_ms != 0U
                                    ? config->conversion_time_ms
                                    : ADS1220_DEFAULT_CONVERSION_TIME_MS;
+  device->selected_input = ADS1220_INPUT_AIN0;
 
   HAL_GPIO_WritePin(device->cs_port, device->cs_pin, GPIO_PIN_SET);
 
@@ -143,12 +145,25 @@ ads1220_status_t ads1220_read_raw(ads1220_handle_t *device, int32_t *raw)
  * conversion (1000 SPS -> 1 ms) and read the 24-bit result. */
 ads1220_status_t ads1220_read_millivolts(ads1220_handle_t *device, int32_t *millivolts)
 {
+  return ads1220_read_input_millivolts(device, ADS1220_INPUT_AIN0, millivolts);
+}
+
+ads1220_status_t ads1220_read_input_millivolts(ads1220_handle_t *device,
+                                               ads1220_input_t input,
+                                               int32_t *millivolts)
+{
   int32_t raw = 0;
   ads1220_status_t status = ADS1220_STATUS_OK;
 
   if (device == NULL || millivolts == NULL)
   {
     return ADS1220_STATUS_ERROR_ARGUMENT;
+  }
+
+  status = ads1220_select_input(device, input);
+  if (status != ADS1220_STATUS_OK)
+  {
+    return status;
   }
 
   status = ads1220_start_conversion(device);
@@ -166,6 +181,51 @@ ads1220_status_t ads1220_read_millivolts(ads1220_handle_t *device, int32_t *mill
   }
 
   *millivolts = ads1220_raw_to_millivolts(device, raw);
+  return ADS1220_STATUS_OK;
+}
+
+static ads1220_status_t ads1220_select_input(ads1220_handle_t *device, ads1220_input_t input)
+{
+  uint8_t reg0 = ADS1220_REG0_GAIN_1;
+  uint8_t readback = 0U;
+  ads1220_status_t status = ADS1220_STATUS_OK;
+
+  if (device == NULL || !device->initialized ||
+      (input != ADS1220_INPUT_AIN0 && input != ADS1220_INPUT_AIN1))
+  {
+    return ADS1220_STATUS_ERROR_ARGUMENT;
+  }
+
+  if (device->selected_input == input)
+  {
+    return ADS1220_STATUS_OK;
+  }
+
+  reg0 |= (input == ADS1220_INPUT_AIN0) ? ADS1220_REG0_MUX_AIN0_AVSS
+                                        : ADS1220_REG0_MUX_AIN1_AVSS;
+
+  HAL_GPIO_WritePin(device->cs_port, device->cs_pin, GPIO_PIN_RESET);
+  status = ads1220_write_registers(device, 0U, &reg0, 1U);
+  HAL_GPIO_WritePin(device->cs_port, device->cs_pin, GPIO_PIN_SET);
+  if (status != ADS1220_STATUS_OK)
+  {
+    return status;
+  }
+
+  HAL_GPIO_WritePin(device->cs_port, device->cs_pin, GPIO_PIN_RESET);
+  status = ads1220_read_registers(device, 0U, &readback, 1U);
+  HAL_GPIO_WritePin(device->cs_port, device->cs_pin, GPIO_PIN_SET);
+  if (status != ADS1220_STATUS_OK)
+  {
+    return status;
+  }
+
+  if ((readback & ADS1220_REG0_MUX_MASK) != (reg0 & ADS1220_REG0_MUX_MASK))
+  {
+    return ADS1220_STATUS_ERROR_CONFIG;
+  }
+
+  device->selected_input = input;
   return ADS1220_STATUS_OK;
 }
 

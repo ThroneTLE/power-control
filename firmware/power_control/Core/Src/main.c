@@ -100,8 +100,8 @@ int main(void)
    * needs explicit maintenance:
    *   - both framebuffers live in SDRAM, which SDRAM_MPU_Config() marks
    *     non-cacheable, so LTDC scan-out and DMA2D always see committed writes;
-   *   - the LVGL heap and all task stacks live in DTCM, which is tightly
-   *     coupled and never cached;
+   *   - the LVGL heap lives in CPU-only AXI SRAM and task stacks remain in
+   *     DTCM; neither region is shared with the display DMA engines;
    *   - LVGL's DMA2D draw unit cleans and invalidates around every transfer
    *     regardless (lv_draw_dma2d_clean_cache / _invalidate_cache). */
   SCB_EnableICache();
@@ -289,6 +289,7 @@ void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
   /* User can add his own implementation to report the HAL error return state */
+  power_output_emergency_off(POWER_FATAL_ERROR_HANDLER);
   __disable_irq();
   while (1)
   {

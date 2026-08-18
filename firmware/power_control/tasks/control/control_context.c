@@ -27,8 +27,12 @@ bool control_context_init(void)
   g_reference_kv = CONTROL_REFERENCE_MIN_KV;
   g_snapshot.reference_kv = g_reference_kv;
   g_snapshot.feedback_kv = 0.0f;
+  g_snapshot.feedback_ma = 0.0f;
   g_snapshot.dac_volts = 0.0f;
   g_snapshot.loop_enabled = false;
+  g_snapshot.constant_current_mode = false;
+  g_snapshot.adc_error_count = 0U;
+  g_snapshot.adc_recovery_count = 0U;
   g_snapshot.fault_flags = (g_context_mutex == NULL) ? CONTROL_FAULT_CONTEXT : CONTROL_FAULT_NONE;
   control_unlock();
 
@@ -68,12 +72,22 @@ bool control_get_loop_enabled(void)
   return enabled;
 }
 
-void control_update_snapshot(float feedback_kv, float dac_volts, uint32_t fault_flags)
+void control_update_snapshot(float feedback_kv,
+                             float feedback_ma,
+                             float dac_volts,
+                             bool constant_current_mode,
+                             uint32_t adc_error_count,
+                             uint32_t adc_recovery_count,
+                             uint32_t fault_flags)
 {
   control_lock();
   g_snapshot.reference_kv = g_reference_kv;
   g_snapshot.feedback_kv = feedback_kv;
+  g_snapshot.feedback_ma = feedback_ma;
   g_snapshot.dac_volts = dac_volts;
+  g_snapshot.constant_current_mode = constant_current_mode;
+  g_snapshot.adc_error_count = adc_error_count;
+  g_snapshot.adc_recovery_count = adc_recovery_count;
   g_snapshot.fault_flags = fault_flags;
   control_unlock();
 }

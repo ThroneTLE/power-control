@@ -26,14 +26,18 @@ ad5693r_status_t ad5693r_init(ad5693r_handle_t *device, const ad5693r_config_t *
     return status;
   }
 
-  /* Software reset: drives the DAC to zero scale and restores the control
-   * register defaults. The reset bit clears itself once the reset completes. */
-  status = ad5693r_write_control(device, AD5693R_CONTROL_RESET);
+  /* The device can reset its I2C state before the software-reset transaction
+   * completes, which HAL reports as an acknowledge failure. Confirm recovery
+   * with a fresh address probe instead of treating that transaction as the
+   * authoritative result. */
+  (void)ad5693r_write_control(device, AD5693R_CONTROL_RESET);
+  HAL_Delay(AD5693R_RESET_RECOVERY_MS);
+
+  status = ad5693r_probe(device);
   if (status != AD5693R_STATUS_OK)
   {
     return status;
   }
-  HAL_Delay(1);
 
   /* Configure the 0 V to 5 V output span: gain x2 on the internal 2.5 V
    * reference, which is enabled by default. */

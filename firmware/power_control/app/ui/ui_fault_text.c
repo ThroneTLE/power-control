@@ -8,7 +8,7 @@ static const ui_fault_descriptor_t fault_table[UI_FAULT_TEXT_COUNT] = {
         CONTROL_FAULT_ADC_IO,
         "E04",
         "ADC SPI transfer failed",
-        "Check ADS1220 wiring and power, then reset the fault.",
+        "Output is off. Check ADS1220 wiring; recovery is retried automatically.",
     },
     {
         CONTROL_FAULT_DAC_IO,
@@ -20,13 +20,13 @@ static const ui_fault_descriptor_t fault_table[UI_FAULT_TEXT_COUNT] = {
         CONTROL_FAULT_ADC_INIT,
         "E02",
         "ADS1220 not detected on SPI2",
-        "Verify SPI2 connections and the ADS1220 supply.",
+        "Verify SPI2 and ADS1220 power; recovery is retried automatically.",
     },
     {
         CONTROL_FAULT_DAC_INIT,
         "E03",
-        "AD5693R not detected on I2C1",
-        "Verify the I2C address strap and bus pull-ups.",
+        "AD5693R initialization failed on I2C1",
+        "Verify the DAC power, I2C address strap, wiring, and bus pull-ups.",
     },
     {
         CONTROL_FAULT_PID,

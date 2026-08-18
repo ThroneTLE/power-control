@@ -23,6 +23,12 @@
 
 /* USER CODE BEGIN 0 */
 
+volatile uint32_t g_power_fatal_reason = POWER_FATAL_NONE;
+volatile uint32_t g_power_fatal_cfsr = 0U;
+volatile uint32_t g_power_fatal_hfsr = 0U;
+volatile uint32_t g_power_fatal_bfar = 0U;
+volatile uint32_t g_power_fatal_mmfar = 0U;
+
 /* USER CODE END 0 */
 
 /*----------------------------------------------------------------------------*/
@@ -57,6 +63,10 @@ void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, LCD_RST_Pin|ADS1220_CS_Pin, GPIO_PIN_SET);
 
+  /* POWER_EN is active low. Set the safe OFF level before changing PC11 to
+     output mode so reset and GPIO initialisation cannot energise the supply. */
+  HAL_GPIO_WritePin(POWER_EN_GPIO_Port, POWER_EN_Pin, GPIO_PIN_SET);
+
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOD, CTP_SDA_Pin|CTP_SCL_Pin, GPIO_PIN_SET);
 
@@ -79,6 +89,19 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(ADS1220_CS_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : POWER_EN_Pin */
+  GPIO_InitStruct.Pin = POWER_EN_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(POWER_EN_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : CV_CC_STATUS_Pin */
+  GPIO_InitStruct.Pin = CV_CC_STATUS_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(CV_CC_STATUS_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : CTP_SDA_Pin CTP_SCL_Pin */
   GPIO_InitStruct.Pin = CTP_SDA_Pin|CTP_SCL_Pin;
@@ -110,5 +133,18 @@ void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 2 */
+
+void power_output_emergency_off(uint32_t reason)
+{
+  /* Direct BSRR access remains usable in fault context and cannot block. */
+  POWER_EN_GPIO_Port->BSRR = (uint32_t)POWER_EN_Pin;
+  __DSB();
+
+  g_power_fatal_reason = reason;
+  g_power_fatal_cfsr = SCB->CFSR;
+  g_power_fatal_hfsr = SCB->HFSR;
+  g_power_fatal_bfar = SCB->BFAR;
+  g_power_fatal_mmfar = SCB->MMFAR;
+}
 
 /* USER CODE END 2 */

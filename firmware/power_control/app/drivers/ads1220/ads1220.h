@@ -21,6 +21,8 @@ extern "C" {
 
 /* Configuration register bit fields; all four registers reset to 0x00. */
 #define ADS1220_REG0_MUX_AIN0_AVSS  (8U << 4) /* single-ended AIN0 vs AVSS */
+#define ADS1220_REG0_MUX_AIN1_AVSS  (9U << 4) /* single-ended AIN1 vs AVSS */
+#define ADS1220_REG0_MUX_MASK        (0x0FU << 4)
 #define ADS1220_REG0_GAIN_1         (0U << 1)
 #define ADS1220_REG1_DR_1000SPS     (6U << 5)
 #define ADS1220_REG1_MODE_NORMAL    (0U << 3)
@@ -42,6 +44,12 @@ typedef enum
   ADS1220_STATUS_ERROR_CONFIG
 } ads1220_status_t;
 
+typedef enum
+{
+  ADS1220_INPUT_AIN0 = 0,
+  ADS1220_INPUT_AIN1
+} ads1220_input_t;
+
 typedef struct
 {
   SPI_HandleTypeDef *spi;
@@ -60,6 +68,7 @@ typedef struct
   uint32_t timeout_ms;
   uint16_t vref_mv;
   uint16_t conversion_time_ms;
+  ads1220_input_t selected_input;
   bool initialized;
 } ads1220_handle_t;
 
@@ -67,6 +76,9 @@ ads1220_status_t ads1220_init(ads1220_handle_t *device, const ads1220_config_t *
 ads1220_status_t ads1220_start_conversion(ads1220_handle_t *device);
 ads1220_status_t ads1220_read_raw(ads1220_handle_t *device, int32_t *raw);
 ads1220_status_t ads1220_read_millivolts(ads1220_handle_t *device, int32_t *millivolts);
+ads1220_status_t ads1220_read_input_millivolts(ads1220_handle_t *device,
+                                               ads1220_input_t input,
+                                               int32_t *millivolts);
 int32_t ads1220_raw_to_millivolts(const ads1220_handle_t *device, int32_t raw);
 
 #ifdef __cplusplus

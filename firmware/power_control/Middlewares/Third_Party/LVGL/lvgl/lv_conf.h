@@ -66,7 +66,7 @@
 
 #if LV_USE_STDLIB_MALLOC == LV_STDLIB_BUILTIN
     /** `lv_malloc()` 可用内存大小（字节）（>= 2kB） */
-    #define LV_MEM_SIZE (64 * 1024U)          /**< [字节] */
+    #define LV_MEM_SIZE (192 * 1024U)          /**< [字节] */
 
     /** 为 `lv_malloc()` 扩展的内存池大小（字节） */
     #define LV_MEM_POOL_EXPAND_SIZE 0
@@ -408,8 +408,8 @@
 #define LV_USE_ASSERT_OBJ           0   /**< 检查对象的类型和存在性（例如未删除）（慢） */
 
 /** 断言发生时添加自定义处理程序，例如重启 MCU */
-#define LV_ASSERT_HANDLER_INCLUDE <stdint.h>
-#define LV_ASSERT_HANDLER while(1);     /**< 默认暂停 */
+#define LV_ASSERT_HANDLER_INCLUDE "gpio.h"
+#define LV_ASSERT_HANDLER do { power_output_emergency_off(POWER_FATAL_LVGL_ASSERT); __disable_irq(); while(1) {} } while(0);
 
 /*-------------
  * 调试
@@ -541,7 +541,7 @@
 #define LV_ATTRIBUTE_LARGE_CONST
 
 /** RAM 中大数组声明的编译器前缀 */
-#define LV_ATTRIBUTE_LARGE_RAM_ARRAY
+#define LV_ATTRIBUTE_LARGE_RAM_ARRAY __attribute__((section(".lvgl_heap"), aligned(32)))
 
 /** 将性能关键函数放入更快的内存（例如 RAM） */
 #define LV_ATTRIBUTE_FAST_MEM

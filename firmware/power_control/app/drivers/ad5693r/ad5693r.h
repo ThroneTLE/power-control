@@ -15,17 +15,16 @@ extern "C" {
 #define AD5693R_I2C_ADDRESS_A0_LOW   0x4CU
 #define AD5693R_I2C_ADDRESS_A0_HIGH  0x4EU
 #define AD5693R_DEFAULT_TIMEOUT_MS   20U
+#define AD5693R_RESET_RECOVERY_MS    2U
 #define AD5693R_DAC_RAW_MAX          65535U
 #define AD5693R_OUTPUT_SPAN_MV       5000U /* 2.5 V internal reference, gain x2 */
 
 /* Command byte, DB7:DB4 selects the operation; DB3:DB0 are don't care
  * (AD5693R datasheet, Table 12). */
-#define AD5693R_CMD_WRITE_INPUT      0x00U
-#define AD5693R_CMD_UPDATE_DAC       0x10U /* software LDAC */
-#define AD5693R_CMD_WRITE_DAC        0x20U /* updates the output directly */
-#define AD5693R_CMD_WRITE_CONTROL    0x30U
-#define AD5693R_CMD_READ_CONTROL     0x40U
-#define AD5693R_CMD_READ_DAC         0x50U
+#define AD5693R_CMD_WRITE_INPUT      0x10U
+#define AD5693R_CMD_UPDATE_DAC       0x20U /* software LDAC */
+#define AD5693R_CMD_WRITE_DAC        0x30U /* updates the output directly */
+#define AD5693R_CMD_WRITE_CONTROL    0x40U
 
 /* Control register bits in the 16-bit data word (AD5693R datasheet, Table 13). */
 #define AD5693R_CONTROL_RESET        (1U << 15)

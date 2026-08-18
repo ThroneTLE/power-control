@@ -12,8 +12,12 @@ typedef struct
 {
   float reference_kv;
   float feedback_kv;
+  float feedback_ma;
   float dac_volts;
   bool loop_enabled;
+  bool constant_current_mode;
+  uint32_t adc_error_count;
+  uint32_t adc_recovery_count;
   uint32_t fault_flags;
 } control_snapshot_t;
 
@@ -33,7 +37,13 @@ void control_set_reference_kv(float kv);
 float control_get_reference_kv(void);
 void control_set_loop_enabled(bool enabled);
 bool control_get_loop_enabled(void);
-void control_update_snapshot(float feedback_kv, float dac_volts, uint32_t fault_flags);
+void control_update_snapshot(float feedback_kv,
+                             float feedback_ma,
+                             float dac_volts,
+                             bool constant_current_mode,
+                             uint32_t adc_error_count,
+                             uint32_t adc_recovery_count,
+                             uint32_t fault_flags);
 bool control_get_snapshot(control_snapshot_t *snapshot);
 
 #ifdef __cplusplus

@@ -38,13 +38,16 @@ typedef struct
   lv_obj_t *banner_text;
 
   lv_obj_t *feedback_value;
+  lv_obj_t *current_value;
   lv_obj_t *feedback_bar;
   lv_obj_t *setpoint_value;
   lv_obj_t *dac_value;
   lv_obj_t *error_value;
   lv_obj_t *setpoint_slider;
-  lv_obj_t *enable_button;
-  lv_obj_t *enable_label;
+  lv_obj_t *power_switch;
+  lv_obj_t *power_state_label;
+  lv_obj_t *mode_indicator;
+  lv_obj_t *mode_state_label;
 
   lv_obj_t *trend_chart;
   lv_chart_series_t *trend_setpoint;
@@ -72,7 +75,7 @@ static void ui_build_diag_page(lv_obj_t *page);
 static void ui_setpoint_slider_event(lv_event_t *event);
 static void ui_setpoint_step_event(lv_event_t *event);
 static void ui_numpad_button_event(lv_event_t *event);
-static void ui_enable_button_event(lv_event_t *event);
+static void ui_power_switch_event(lv_event_t *event);
 static void ui_banner_ack_event(lv_event_t *event);
 static void ui_numpad_accepted(float value_kv, void *user_data);
 static void ui_enable_confirmed(void *user_data);
@@ -235,10 +238,13 @@ static void ui_build_monitor_page(lv_obj_t *page)
   lv_obj_t *readout_card = NULL;
   lv_obj_t *side_column = NULL;
   lv_obj_t *control_card = NULL;
+  lv_obj_t *control_header = NULL;
+  lv_obj_t *mode_status = NULL;
   lv_obj_t *step_row = NULL;
   lv_obj_t *minus_button = NULL;
   lv_obj_t *plus_button = NULL;
   lv_obj_t *keypad_button = NULL;
+  lv_obj_t *power_control = NULL;
 
   if (page == NULL)
   {
@@ -263,6 +269,7 @@ static void ui_build_monitor_page(lv_obj_t *page)
   lv_obj_set_height(readout_card, LV_PCT(100));
   lv_obj_set_flex_grow(readout_card, 2);
   lv_obj_set_flex_flow(readout_card, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_gap(readout_card, UI_GAP_XS, 0);
   lv_obj_set_flex_align(readout_card, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
 
   (void)ui_caption_create(readout_card, "OUTPUT VOLTAGE");
@@ -271,6 +278,13 @@ static void ui_build_monitor_page(lv_obj_t *page)
   lv_label_set_text(ui.feedback_value, "0.000 kV");
   lv_obj_set_style_text_font(ui.feedback_value, UI_FONT_READOUT, 0);
   lv_obj_set_style_text_color(ui.feedback_value, UI_COLOR_FEEDBACK, 0);
+
+  (void)ui_caption_create(readout_card, "OUTPUT CURRENT");
+
+  ui.current_value = lv_label_create(readout_card);
+  lv_label_set_text(ui.current_value, "0.000 mA");
+  lv_obj_set_style_text_font(ui.current_value, UI_FONT_VALUE, 0);
+  lv_obj_set_style_text_color(ui.current_value, UI_COLOR_TEXT, 0);
 
   /* Absorbs leftover height so the bar stays pinned to the card bottom. */
   {
@@ -309,7 +323,32 @@ static void ui_build_monitor_page(lv_obj_t *page)
   lv_obj_set_flex_flow(control_card, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_style_pad_gap(control_card, UI_GAP_SM, 0);
 
-  (void)ui_caption_create(control_card, "SETPOINT ADJUST");
+  control_header = lv_obj_create(control_card);
+  lv_obj_remove_style_all(control_header);
+  lv_obj_set_size(control_header, LV_PCT(100), 18);
+  lv_obj_set_flex_flow(control_header, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(control_header, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_remove_flag(control_header, LV_OBJ_FLAG_SCROLLABLE);
+
+  (void)ui_caption_create(control_header, "SETPOINT ADJUST");
+
+  mode_status = lv_obj_create(control_header);
+  lv_obj_remove_style_all(mode_status);
+  lv_obj_set_height(mode_status, LV_PCT(100));
+  lv_obj_set_flex_flow(mode_status, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(mode_status, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_gap(mode_status, UI_GAP_SM, 0);
+  lv_obj_remove_flag(mode_status, LV_OBJ_FLAG_SCROLLABLE);
+
+  ui.mode_state_label = lv_label_create(mode_status);
+  lv_label_set_text(ui.mode_state_label, "MODE CV");
+  lv_obj_set_style_text_font(ui.mode_state_label, UI_FONT_MICRO, 0);
+  lv_obj_set_style_text_color(ui.mode_state_label, UI_COLOR_TEXT_DIM, 0);
+
+  ui.mode_indicator = lv_led_create(mode_status);
+  lv_obj_set_size(ui.mode_indicator, 14, 14);
+  lv_led_set_color(ui.mode_indicator, UI_COLOR_FEEDBACK);
+  lv_led_set_brightness(ui.mode_indicator, 255);
 
   ui.setpoint_slider = lv_slider_create(control_card);
   lv_obj_set_size(ui.setpoint_slider, LV_PCT(100), 22);
@@ -348,9 +387,25 @@ static void ui_build_monitor_page(lv_obj_t *page)
   lv_obj_set_flex_grow(keypad_button, 1);
   lv_obj_add_event_cb(keypad_button, ui_numpad_button_event, LV_EVENT_CLICKED, NULL);
 
-  ui.enable_button = ui_button_create(step_row, "HV ON", UI_BUTTON_SUCCESS, UI_FONT_H2, &ui.enable_label);
-  lv_obj_set_size(ui.enable_button, 168, LV_PCT(100));
-  lv_obj_add_event_cb(ui.enable_button, ui_enable_button_event, LV_EVENT_CLICKED, NULL);
+  power_control = lv_obj_create(step_row);
+  lv_obj_remove_style_all(power_control);
+  lv_obj_set_size(power_control, 168, LV_PCT(100));
+  lv_obj_set_flex_flow(power_control, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(power_control, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_remove_flag(power_control, LV_OBJ_FLAG_SCROLLABLE);
+
+  ui.power_state_label = lv_label_create(power_control);
+  lv_label_set_text(ui.power_state_label, "POWER OFF");
+  lv_obj_set_style_text_font(ui.power_state_label, UI_FONT_CAPTION, 0);
+  lv_obj_set_style_text_color(ui.power_state_label, UI_COLOR_TEXT_DIM, 0);
+
+  ui.power_switch = lv_switch_create(power_control);
+  lv_obj_set_size(ui.power_switch, 58, 32);
+  lv_obj_set_style_bg_color(ui.power_switch, UI_COLOR_SURFACE_ALT, LV_PART_MAIN);
+  lv_obj_set_style_bg_color(ui.power_switch, UI_COLOR_RUN, LV_PART_INDICATOR | LV_STATE_CHECKED);
+  lv_obj_set_style_bg_color(ui.power_switch, UI_COLOR_TEXT, LV_PART_KNOB);
+  lv_obj_remove_state(ui.power_switch, LV_STATE_CHECKED);
+  lv_obj_add_event_cb(ui.power_switch, ui_power_switch_event, LV_EVENT_VALUE_CHANGED, NULL);
 }
 
 static void ui_build_trend_page(lv_obj_t *page)
@@ -553,6 +608,7 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
   int32_t setpoint_mv = 0;
   int32_t dac_mv = 0;
   int32_t error_mv = 0;
+  int32_t current_ua = 0;
 
   if (!ui.created || snapshot == NULL)
   {
@@ -564,6 +620,7 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
   feedback_mv = ui_kv_to_millivolt_scale(snapshot->feedback_kv);
   dac_mv = (int32_t)((snapshot->dac_volts * 1000.0f) + ((snapshot->dac_volts < 0.0f) ? -0.5f : 0.5f));
   error_mv = setpoint_mv - feedback_mv;
+  current_ua = (int32_t)((snapshot->feedback_ma * 1000.0f) + 0.5f);
 
   ui_apply_status(snapshot->loop_enabled, snapshot->fault_flags);
   ui_apply_banner(snapshot->fault_flags, snapshot->loop_enabled);
@@ -579,6 +636,14 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
   if (ui.feedback_bar != NULL)
   {
     lv_bar_set_value(ui.feedback_bar, ui_kv_to_centikv(snapshot->feedback_kv), LV_ANIM_OFF);
+  }
+
+  if (ui.current_value != NULL)
+  {
+    lv_label_set_text_fmt(ui.current_value,
+                          "%ld.%03ld mA",
+                          (long)(current_ua / 1000),
+                          (long)(current_ua % 1000));
   }
 
   if (ui.setpoint_value != NULL)
@@ -616,23 +681,43 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
     lv_slider_set_value(ui.setpoint_slider, setpoint_ckv, LV_ANIM_OFF);
   }
 
-  if (ui.enable_button != NULL && ui.enable_label != NULL)
+  if (ui.power_switch != NULL && ui.power_state_label != NULL)
   {
     const bool blocked = (snapshot->fault_flags != CONTROL_FAULT_NONE);
 
-    lv_label_set_text(ui.enable_label, snapshot->loop_enabled ? "HV OFF" : "HV ON");
-    ui_button_set_variant(ui.enable_button,
-                          snapshot->loop_enabled ? UI_BUTTON_DANGER : UI_BUTTON_SUCCESS);
-
-    /* A latched fault must be cleared by power-cycling; block re-enable. */
-    if (blocked && !snapshot->loop_enabled)
+    if (snapshot->loop_enabled)
     {
-      lv_obj_add_state(ui.enable_button, LV_STATE_DISABLED);
+      lv_obj_add_state(ui.power_switch, LV_STATE_CHECKED);
     }
     else
     {
-      lv_obj_remove_state(ui.enable_button, LV_STATE_DISABLED);
+      lv_obj_remove_state(ui.power_switch, LV_STATE_CHECKED);
     }
+    lv_label_set_text(ui.power_state_label, snapshot->loop_enabled ? "POWER ON" : "POWER OFF");
+    lv_obj_set_style_text_color(ui.power_state_label,
+                                snapshot->loop_enabled ? UI_COLOR_RUN : UI_COLOR_TEXT_DIM,
+                                0);
+
+    /* Keep re-enable blocked while any fault is active. Recoverable ADC faults
+     * release this interlock only after reset, configuration and input checks. */
+    if (blocked && !snapshot->loop_enabled)
+    {
+      lv_obj_add_state(ui.power_switch, LV_STATE_DISABLED);
+    }
+    else
+    {
+      lv_obj_remove_state(ui.power_switch, LV_STATE_DISABLED);
+    }
+  }
+
+  if (ui.mode_indicator != NULL && ui.mode_state_label != NULL)
+  {
+    lv_label_set_text(ui.mode_state_label, snapshot->constant_current_mode ? "MODE CC" : "MODE CV");
+    lv_obj_set_style_text_color(ui.mode_state_label,
+                                snapshot->constant_current_mode ? UI_COLOR_WARN : UI_COLOR_TEXT_DIM,
+                                0);
+    lv_led_set_color(ui.mode_indicator,
+                     snapshot->constant_current_mode ? UI_COLOR_WARN : UI_COLOR_FEEDBACK);
   }
 
   if (ui.trend_chart != NULL && ui.trend_setpoint != NULL)
@@ -657,9 +742,11 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
   if (ui.diag_raw_label != NULL)
   {
     lv_label_set_text_fmt(ui.diag_raw_label,
-                          "RAW 0x%08lX   ACTIVE %lu",
+                          "RAW 0x%08lX   ACTIVE %lu\nADC ERR %lu   REC %lu",
                           (unsigned long)snapshot->fault_flags,
-                          (unsigned long)ui_fault_active_count(snapshot->fault_flags));
+                          (unsigned long)ui_fault_active_count(snapshot->fault_flags),
+                          (unsigned long)snapshot->adc_error_count,
+                          (unsigned long)snapshot->adc_recovery_count);
   }
 
   for (size_t i = 0U; i < UI_FAULT_TEXT_COUNT; ++i)
@@ -871,23 +958,25 @@ static void ui_numpad_accepted(float value_kv, void *user_data)
   }
 }
 
-static void ui_enable_button_event(lv_event_t *event)
+static void ui_power_switch_event(lv_event_t *event)
 {
   control_snapshot_t snapshot = {0};
+  lv_obj_t *power_switch = (lv_obj_t *)lv_event_get_target(event);
 
-  (void)event;
-
-  if (ui_modal_active() || !control_get_snapshot(&snapshot))
+  if (power_switch == NULL || ui_modal_active() || !control_get_snapshot(&snapshot))
   {
     return;
   }
 
   /* Turning HV off must stay immediate: no dialog in the safety-off path. */
-  if (snapshot.loop_enabled)
+  if (!lv_obj_has_state(power_switch, LV_STATE_CHECKED))
   {
     control_set_loop_enabled(false);
     return;
   }
+
+  /* The switch reflects confirmed hardware state, not a pending request. */
+  lv_obj_remove_state(power_switch, LV_STATE_CHECKED);
 
   if (snapshot.fault_flags != CONTROL_FAULT_NONE)
   {
