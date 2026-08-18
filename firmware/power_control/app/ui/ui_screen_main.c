@@ -16,7 +16,7 @@
 
 #define UI_SETPOINT_MIN_KV       0.0f
 #define UI_SETPOINT_MAX_KV       5.0f
-#define UI_SETPOINT_SCALE        10000
+#define UI_SETPOINT_SCALE        1000
 #define UI_SETPOINT_MIN_UNITS    0
 #define UI_SETPOINT_MAX_UNITS    (5 * UI_SETPOINT_SCALE)
 #define UI_SETPOINT_STEP_UNITS   (UI_SETPOINT_SCALE / 10)
@@ -317,7 +317,7 @@ static void ui_build_monitor_page(lv_obj_t *page)
 
   /* Font sizes chosen so all three cards still fit when the 40 px alarm
    * banner pushes the row down. */
-  ui.setpoint_value = ui_metric_create(side_column, "SETPOINT", "0.0000 kV", UI_FONT_VALUE, UI_COLOR_SETPOINT);
+  ui.setpoint_value = ui_metric_create(side_column, "SETPOINT", "0.000 kV", UI_FONT_VALUE, UI_COLOR_SETPOINT);
   ui.dac_value = ui_metric_create(side_column, "DAC OUTPUT", "0.00000 V", UI_FONT_H2, UI_COLOR_TEXT);
   ui.error_value = ui_metric_create(side_column, "ERROR", "0.000 kV", UI_FONT_H2, UI_COLOR_TEXT_DIM);
 
@@ -655,7 +655,7 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
   if (ui.setpoint_value != NULL)
   {
     lv_label_set_text_fmt(ui.setpoint_value,
-                          "%ld.%04ld kV",
+                          "%ld.%03ld kV",
                           (long)(setpoint_units / UI_SETPOINT_SCALE),
                           (long)(setpoint_units % UI_SETPOINT_SCALE));
   }
@@ -741,7 +741,7 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
   if (ui.trend_readout != NULL)
   {
     lv_label_set_text_fmt(ui.trend_readout,
-                          "SP %ld.%04ld kV   PV %ld.%05ld kV",
+                          "SP %ld.%03ld kV   PV %ld.%05ld kV",
                           (long)(setpoint_units / UI_SETPOINT_SCALE),
                           (long)(setpoint_units % UI_SETPOINT_SCALE),
                           (long)(feedback_units / UI_FEEDBACK_SCALE),
@@ -940,7 +940,7 @@ static void ui_numpad_button_event(lv_event_t *event)
       .initial_kv = control_get_reference_kv(),
       .min_kv = UI_SETPOINT_MIN_KV,
       .max_kv = UI_SETPOINT_MAX_KV,
-      .decimals = 4U,
+      .decimals = 3U,
       .on_accept = ui_numpad_accepted,
       .user_data = NULL,
   };
@@ -1017,7 +1017,7 @@ static void ui_power_switch_event(lv_event_t *event)
 
     lv_snprintf(message,
                 sizeof(message),
-                "The output will ramp toward %ld.%04ld kV. Confirm the load is safe to energise.",
+                "The output will ramp toward %ld.%03ld kV. Confirm the load is safe to energise.",
                 (long)(setpoint_units / UI_SETPOINT_SCALE),
                 (long)(setpoint_units % UI_SETPOINT_SCALE));
 
