@@ -61,7 +61,8 @@ RAM_D2 (xrw)      : ORIGIN = 0x30000000, LENGTH = 32K
 RAM_D3 (xrw)      : ORIGIN = 0x38000000, LENGTH = 16K
 ITCMRAM (xrw)      : ORIGIN = 0x00000000, LENGTH = 64K
 SDRAM (xrw)      : ORIGIN = 0xC00C0000, LENGTH = 32000K
-FLASH (rx)      : ORIGIN = 0x8000000, LENGTH = 1024K
+/* Sector 7 (0x080E0000-0x080FFFFF) is reserved for PID settings. */
+FLASH (rx)      : ORIGIN = 0x8000000, LENGTH = 896K
 }
 
 /* Highest address of the user mode stack */

@@ -26,10 +26,6 @@
 #define CONTROL_ADC_RECOVERY_MS      500U
 #define CONTROL_ADC_RECOVERABLE_FAULTS (CONTROL_FAULT_ADC_INIT | CONTROL_FAULT_ADC_IO)
 
-#define CONTROL_PID_KP 0.5f
-#define CONTROL_PID_KI 0.2f
-#define CONTROL_PID_KD 0.0f
-#define CONTROL_PID_INTEGRAL_LIMIT (CONTROL_DAC_MAX_VOLTS / CONTROL_PID_KI)
 #define CONTROL_PID_CORRECTION_MIN_VOLTS (-CONTROL_DAC_MAX_VOLTS)
 #define CONTROL_PID_CORRECTION_MAX_VOLTS CONTROL_DAC_MAX_VOLTS
 #define CONTROL_SETPOINT_RATE_LIMIT 5.0f
@@ -38,7 +34,7 @@
 
 static bool control_task_init_dac(ad5693r_handle_t *ad5693r);
 static bool control_task_init_adc(ads1220_handle_t *ads1220);
-static bool control_task_init_pid(pid_controller_t *pid);
+static bool control_task_init_pid(pid_controller_t *pid, const pid_settings_t *settings);
 static bool control_task_read_feedback(ads1220_handle_t *ads1220,
                                        float *feedback_kv,
                                        float *feedback_ma);
@@ -71,6 +67,7 @@ void control_task_entry(void *argument)
   uint32_t last_adc_recovery_ms = 0U;
   uint32_t adc_error_count = 0U;
   uint32_t adc_recovery_count = 0U;
+  pid_settings_t pid_settings = {0};
 
   (void)argument;
 
@@ -81,7 +78,7 @@ void control_task_entry(void *argument)
     fault_flags |= CONTROL_FAULT_CONTEXT;
   }
 
-  if (!control_task_init_pid(&pid))
+  if (!control_get_pid_settings(&pid_settings, NULL) || !control_task_init_pid(&pid, &pid_settings))
   {
     fault_flags |= CONTROL_FAULT_PID;
   }
@@ -114,6 +111,33 @@ void control_task_entry(void *argument)
   {
     const uint32_t now_ms = (uint32_t)osKernelGetTickCount();
     bool loop_enabled = false;
+    bool persist_pid_settings = false;
+
+    if (control_take_pid_settings_request(&pid_settings, &persist_pid_settings))
+    {
+      bool applied = false;
+      bool saved = false;
+
+      control_set_loop_enabled(false);
+      control_task_set_power_enabled(false);
+      applied = control_task_init_pid(&pid, &pid_settings);
+
+      if (applied && persist_pid_settings)
+      {
+        saved = pid_settings_save(&pid_settings, NULL);
+      }
+
+      control_complete_pid_settings_request(applied, saved);
+      if (applied)
+      {
+        fault_flags &= ~CONTROL_FAULT_PID;
+      }
+      else
+      {
+        fault_flags |= CONTROL_FAULT_PID;
+      }
+      loop_was_enabled = false;
+    }
 
     constant_current_mode = control_task_is_constant_current_mode();
 
@@ -246,22 +270,24 @@ static bool control_task_init_adc(ads1220_handle_t *ads1220)
   return ads1220_init(ads1220, &config) == ADS1220_STATUS_OK;
 }
 
-static bool control_task_init_pid(pid_controller_t *pid)
+static bool control_task_init_pid(pid_controller_t *pid, const pid_settings_t *settings)
 {
+  const float integral_limit =
+      (settings != NULL && settings->ki > 0.0f) ? (CONTROL_DAC_MAX_VOLTS / settings->ki) : 0.0f;
   const pid_controller_config_t config = {
-      .kp = CONTROL_PID_KP,
-      .ki = CONTROL_PID_KI,
-      .kd = CONTROL_PID_KD,
+      .kp = (settings != NULL) ? settings->kp : 0.0f,
+      .ki = (settings != NULL) ? settings->ki : 0.0f,
+      .kd = (settings != NULL) ? settings->kd : 0.0f,
       .output_min = CONTROL_PID_CORRECTION_MIN_VOLTS,
       .output_max = CONTROL_PID_CORRECTION_MAX_VOLTS,
-      .integral_min = -CONTROL_PID_INTEGRAL_LIMIT,
-      .integral_max = CONTROL_PID_INTEGRAL_LIMIT,
+      .integral_min = -integral_limit,
+      .integral_max = integral_limit,
       .setpoint_rate_limit = CONTROL_SETPOINT_RATE_LIMIT,
       .output_rate_limit = CONTROL_OUTPUT_RATE_LIMIT,
       .derivative_filter_tau = 0.0f,
   };
 
-  if (!pid_controller_init(pid, &config))
+  if (!pid_settings_is_valid(settings) || !pid_controller_init(pid, &config))
   {
     return false;
   }

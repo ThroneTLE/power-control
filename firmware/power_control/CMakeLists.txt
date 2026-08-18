@@ -49,6 +49,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     tasks/lcd/lcd_task.c
     tasks/control/control_context.c
     tasks/control/control_task.c
+    app/config/pid_settings.c
     app/drivers/ad5693r/ad5693r.c
     app/drivers/ads1220/ads1220.c
     app/drivers/lcd/lcd_display.c
@@ -71,6 +72,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
     tasks/lcd
     tasks/control
+    app/config
     app/drivers/ad5693r
     app/drivers/ads1220
     app/drivers/lcd

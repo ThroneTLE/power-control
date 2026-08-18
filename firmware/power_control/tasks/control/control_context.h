@@ -8,6 +8,27 @@ extern "C" {
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "pid_settings.h"
+
+typedef enum
+{
+  CONTROL_PID_STATE_DEFAULTS = 0,
+  CONTROL_PID_STATE_SAVED,
+  CONTROL_PID_STATE_RAM_ONLY,
+  CONTROL_PID_STATE_PENDING_APPLY,
+  CONTROL_PID_STATE_PENDING_SAVE,
+  CONTROL_PID_STATE_FLASH_ERROR,
+  CONTROL_PID_STATE_APPLY_ERROR
+} control_pid_state_t;
+
+typedef enum
+{
+  CONTROL_PID_REQUEST_ACCEPTED = 0,
+  CONTROL_PID_REQUEST_INVALID,
+  CONTROL_PID_REQUEST_OUTPUT_ACTIVE,
+  CONTROL_PID_REQUEST_BUSY
+} control_pid_request_result_t;
+
 typedef struct
 {
   float reference_kv;
@@ -19,6 +40,9 @@ typedef struct
   uint32_t adc_error_count;
   uint32_t adc_recovery_count;
   uint32_t fault_flags;
+  pid_settings_t pid_settings;
+  uint32_t pid_settings_revision;
+  control_pid_state_t pid_state;
 } control_snapshot_t;
 
 enum
@@ -37,6 +61,10 @@ void control_set_reference_kv(float kv);
 float control_get_reference_kv(void);
 void control_set_loop_enabled(bool enabled);
 bool control_get_loop_enabled(void);
+bool control_get_pid_settings(pid_settings_t *settings, uint32_t *revision);
+control_pid_request_result_t control_request_pid_settings(const pid_settings_t *settings, bool persist);
+bool control_take_pid_settings_request(pid_settings_t *settings, bool *persist);
+void control_complete_pid_settings_request(bool applied, bool saved);
 void control_update_snapshot(float feedback_kv,
                              float feedback_ma,
                              float dac_volts,

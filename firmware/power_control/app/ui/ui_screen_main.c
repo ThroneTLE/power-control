@@ -27,6 +27,14 @@
  * for a short while after a touch so the knob does not jump under the finger. */
 #define UI_SLIDER_HOLD_MS 700U
 
+typedef enum
+{
+  UI_PID_FIELD_KP = 0,
+  UI_PID_FIELD_KI,
+  UI_PID_FIELD_KD,
+  UI_PID_FIELD_COUNT
+} ui_pid_field_t;
+
 typedef struct
 {
   lv_obj_t *status_dot;
@@ -54,6 +62,19 @@ typedef struct
   lv_chart_series_t *trend_feedback;
   lv_obj_t *trend_readout;
 
+  lv_obj_t *pid_value[UI_PID_FIELD_COUNT];
+  lv_obj_t *pid_edit_button[UI_PID_FIELD_COUNT];
+  lv_obj_t *pid_defaults_button;
+  lv_obj_t *pid_apply_button;
+  lv_obj_t *pid_save_button;
+  lv_obj_t *pid_status_label;
+  lv_obj_t *pid_revision_label;
+  pid_settings_t pid_draft;
+  uint32_t pid_seen_revision;
+  bool pid_draft_initialized;
+  bool pid_draft_dirty;
+  bool pid_request_pending;
+
   lv_obj_t *diag_fault_list[UI_FAULT_TEXT_COUNT];
   lv_obj_t *diag_touch_label;
   lv_obj_t *diag_heap_label;
@@ -70,6 +91,7 @@ static void ui_build_header(lv_obj_t *parent);
 static void ui_build_banner(lv_obj_t *parent);
 static void ui_build_monitor_page(lv_obj_t *page);
 static void ui_build_trend_page(lv_obj_t *page);
+static void ui_build_pid_page(lv_obj_t *page);
 static void ui_build_diag_page(lv_obj_t *page);
 
 static void ui_setpoint_slider_event(lv_event_t *event);
@@ -79,6 +101,11 @@ static void ui_power_switch_event(lv_event_t *event);
 static void ui_banner_ack_event(lv_event_t *event);
 static void ui_numpad_accepted(float value_kv, void *user_data);
 static void ui_enable_confirmed(void *user_data);
+static void ui_pid_edit_event(lv_event_t *event);
+static void ui_pid_value_accepted(float value, void *user_data);
+static void ui_pid_defaults_event(lv_event_t *event);
+static void ui_pid_apply_event(lv_event_t *event);
+static void ui_pid_save_event(lv_event_t *event);
 
 static lv_obj_t *ui_metric_create(lv_obj_t *parent,
                                   const char *caption,
@@ -87,6 +114,10 @@ static lv_obj_t *ui_metric_create(lv_obj_t *parent,
                                   lv_color_t color);
 static void ui_apply_banner(uint32_t fault_flags, bool loop_enabled);
 static void ui_apply_status(bool loop_enabled, uint32_t fault_flags);
+static void ui_pid_update(const control_snapshot_t *snapshot);
+static void ui_pid_refresh_values(void);
+static void ui_pid_submit(bool persist);
+static float *ui_pid_draft_value(ui_pid_field_t field);
 static int32_t ui_kv_to_millivolt_scale(float kv);
 static int32_t ui_kv_to_centikv(float kv);
 static int32_t ui_clamp_centikv(int32_t centikv);
@@ -99,6 +130,7 @@ void ui_screen_main_create(lv_display_t *display)
   lv_obj_t *tab_bar = NULL;
   lv_obj_t *monitor_page = NULL;
   lv_obj_t *trend_page = NULL;
+  lv_obj_t *pid_page = NULL;
   lv_obj_t *diag_page = NULL;
 
   if (display == NULL || ui.created)
@@ -138,10 +170,12 @@ void ui_screen_main_create(lv_display_t *display)
 
   monitor_page = lv_tabview_add_tab(tabview, "MONITOR");
   trend_page = lv_tabview_add_tab(tabview, "TREND");
+  pid_page = lv_tabview_add_tab(tabview, "PID");
   diag_page = lv_tabview_add_tab(tabview, "DIAGNOSTICS");
 
   ui_build_monitor_page(monitor_page);
   ui_build_trend_page(trend_page);
+  ui_build_pid_page(pid_page);
   ui_build_diag_page(diag_page);
 
   ui.created = true;
@@ -486,6 +520,123 @@ static void ui_build_trend_page(lv_obj_t *page)
   }
 }
 
+static void ui_build_pid_page(lv_obj_t *page)
+{
+  static const char *const names[UI_PID_FIELD_COUNT] = {"PROPORTIONAL / KP", "INTEGRAL / KI", "DERIVATIVE / KD"};
+  static const char *const ranges[UI_PID_FIELD_COUNT] = {"0.000 - 20.000", "0.000 - 10.000", "0.000 - 5.000"};
+  lv_obj_t *gain_row = NULL;
+  lv_obj_t *command_card = NULL;
+  lv_obj_t *status_column = NULL;
+  lv_obj_t *spacer = NULL;
+
+  if (page == NULL)
+  {
+    return;
+  }
+
+  lv_obj_set_style_pad_all(page, UI_GAP_MD, 0);
+  lv_obj_set_flex_flow(page, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_gap(page, UI_GAP_MD, 0);
+  lv_obj_remove_flag(page, LV_OBJ_FLAG_SCROLLABLE);
+
+  gain_row = lv_obj_create(page);
+  lv_obj_remove_style_all(gain_row);
+  lv_obj_set_width(gain_row, LV_PCT(100));
+  lv_obj_set_flex_grow(gain_row, 1);
+  lv_obj_set_flex_flow(gain_row, LV_FLEX_FLOW_ROW);
+  lv_obj_set_style_pad_gap(gain_row, UI_GAP_MD, 0);
+  lv_obj_remove_flag(gain_row, LV_OBJ_FLAG_SCROLLABLE);
+
+  for (size_t i = 0U; i < UI_PID_FIELD_COUNT; ++i)
+  {
+    lv_obj_t *card = ui_card_create(gain_row);
+    lv_obj_t *range = NULL;
+    lv_obj_t *card_spacer = NULL;
+
+    lv_obj_set_height(card, LV_PCT(100));
+    lv_obj_set_flex_grow(card, 1);
+    lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_gap(card, UI_GAP_SM, 0);
+
+    (void)ui_caption_create(card, names[i]);
+
+    ui.pid_value[i] = lv_label_create(card);
+    lv_label_set_text(ui.pid_value[i], "0.000");
+    lv_obj_set_width(ui.pid_value[i], LV_PCT(100));
+    lv_obj_set_style_text_font(ui.pid_value[i], UI_FONT_READOUT, 0);
+    lv_obj_set_style_text_color(ui.pid_value[i], (i == UI_PID_FIELD_KP) ? UI_COLOR_SETPOINT : UI_COLOR_FEEDBACK, 0);
+    lv_obj_set_style_text_align(ui.pid_value[i], LV_TEXT_ALIGN_RIGHT, 0);
+
+    range = lv_label_create(card);
+    lv_label_set_text(range, ranges[i]);
+    lv_obj_set_style_text_font(range, UI_FONT_MICRO, 0);
+    lv_obj_set_style_text_color(range, UI_COLOR_TEXT_DIM, 0);
+
+    card_spacer = lv_obj_create(card);
+    lv_obj_remove_style_all(card_spacer);
+    lv_obj_set_width(card_spacer, 1);
+    lv_obj_set_flex_grow(card_spacer, 1);
+
+    ui.pid_edit_button[i] = ui_button_create(card, LV_SYMBOL_EDIT "  EDIT", UI_BUTTON_NEUTRAL, UI_FONT_BODY, NULL);
+    lv_obj_set_width(ui.pid_edit_button[i], LV_PCT(100));
+    lv_obj_set_height(ui.pid_edit_button[i], 46);
+    lv_obj_add_event_cb(ui.pid_edit_button[i],
+                        ui_pid_edit_event,
+                        LV_EVENT_CLICKED,
+                        (void *)(intptr_t)i);
+  }
+
+  command_card = ui_card_create(page);
+  lv_obj_set_size(command_card, LV_PCT(100), 88);
+  lv_obj_set_flex_flow(command_card, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(command_card, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_gap(command_card, UI_GAP_SM, 0);
+
+  status_column = lv_obj_create(command_card);
+  lv_obj_remove_style_all(status_column);
+  lv_obj_set_width(status_column, 220);
+  lv_obj_set_height(status_column, LV_PCT(100));
+  lv_obj_set_flex_flow(status_column, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_flex_align(status_column, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+  lv_obj_set_style_pad_row(status_column, UI_GAP_XS, 0);
+  lv_obj_remove_flag(status_column, LV_OBJ_FLAG_SCROLLABLE);
+
+  ui.pid_status_label = lv_label_create(status_column);
+  lv_label_set_text(ui.pid_status_label, "LOADING");
+  lv_obj_set_style_text_font(ui.pid_status_label, UI_FONT_H2, 0);
+  lv_obj_set_style_text_color(ui.pid_status_label, UI_COLOR_TEXT_DIM, 0);
+
+  ui.pid_revision_label = lv_label_create(status_column);
+  lv_label_set_text(ui.pid_revision_label, "REV 0");
+  lv_obj_set_style_text_font(ui.pid_revision_label, UI_FONT_MICRO, 0);
+  lv_obj_set_style_text_color(ui.pid_revision_label, UI_COLOR_TEXT_DIM, 0);
+
+  spacer = lv_obj_create(command_card);
+  lv_obj_remove_style_all(spacer);
+  lv_obj_set_height(spacer, 1);
+  lv_obj_set_flex_grow(spacer, 1);
+
+  ui.pid_defaults_button = ui_button_create(command_card,
+                                            LV_SYMBOL_REFRESH "  DEFAULTS",
+                                            UI_BUTTON_NEUTRAL,
+                                            UI_FONT_CAPTION,
+                                            NULL);
+  lv_obj_set_size(ui.pid_defaults_button, 132, 48);
+  lv_obj_add_event_cb(ui.pid_defaults_button, ui_pid_defaults_event, LV_EVENT_CLICKED, NULL);
+
+  ui.pid_apply_button = ui_button_create(command_card, LV_SYMBOL_OK "  APPLY", UI_BUTTON_PRIMARY, UI_FONT_CAPTION, NULL);
+  lv_obj_set_size(ui.pid_apply_button, 112, 48);
+  lv_obj_add_event_cb(ui.pid_apply_button, ui_pid_apply_event, LV_EVENT_CLICKED, NULL);
+
+  ui.pid_save_button = ui_button_create(command_card,
+                                        LV_SYMBOL_SAVE "  SAVE FLASH",
+                                        UI_BUTTON_SUCCESS,
+                                        UI_FONT_CAPTION,
+                                        NULL);
+  lv_obj_set_size(ui.pid_save_button, 148, 48);
+  lv_obj_add_event_cb(ui.pid_save_button, ui_pid_save_event, LV_EVENT_CLICKED, NULL);
+}
+
 static void ui_build_diag_page(lv_obj_t *page)
 {
   lv_obj_t *row = NULL;
@@ -624,6 +775,7 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
 
   ui_apply_status(snapshot->loop_enabled, snapshot->fault_flags);
   ui_apply_banner(snapshot->fault_flags, snapshot->loop_enabled);
+  ui_pid_update(snapshot);
 
   if (ui.feedback_value != NULL)
   {
@@ -768,6 +920,154 @@ void ui_screen_main_update(const control_snapshot_t *snapshot)
     lv_obj_set_style_text_color(ui.diag_fault_list[i],
                                 active ? UI_COLOR_FAULT : UI_COLOR_TEXT_DIM,
                                 0);
+  }
+}
+
+static void ui_pid_update(const control_snapshot_t *snapshot)
+{
+  const bool state_pending = snapshot->pid_state == CONTROL_PID_STATE_PENDING_APPLY ||
+                             snapshot->pid_state == CONTROL_PID_STATE_PENDING_SAVE;
+  const bool output_blocks_update = snapshot->loop_enabled;
+  const bool request_blocks_edit = state_pending || ui.pid_request_pending;
+  const char *status_text = "DEFAULTS";
+  lv_color_t status_color = UI_COLOR_WARN;
+
+  if (!ui.pid_draft_initialized)
+  {
+    ui.pid_draft = snapshot->pid_settings;
+    ui.pid_seen_revision = snapshot->pid_settings_revision;
+    ui.pid_draft_initialized = true;
+    ui.pid_draft_dirty = false;
+    ui_pid_refresh_values();
+  }
+
+  if (ui.pid_request_pending && !state_pending)
+  {
+    if (snapshot->pid_state == CONTROL_PID_STATE_SAVED ||
+        snapshot->pid_state == CONTROL_PID_STATE_RAM_ONLY ||
+        snapshot->pid_state == CONTROL_PID_STATE_FLASH_ERROR)
+    {
+      ui.pid_draft = snapshot->pid_settings;
+      ui.pid_seen_revision = snapshot->pid_settings_revision;
+      ui.pid_draft_dirty = snapshot->pid_state == CONTROL_PID_STATE_FLASH_ERROR;
+      ui_pid_refresh_values();
+    }
+    ui.pid_request_pending = false;
+  }
+  else if (!ui.pid_draft_dirty && !ui.pid_request_pending &&
+           ui.pid_seen_revision != snapshot->pid_settings_revision)
+  {
+    ui.pid_draft = snapshot->pid_settings;
+    ui.pid_seen_revision = snapshot->pid_settings_revision;
+    ui_pid_refresh_values();
+  }
+
+  if (snapshot->pid_state == CONTROL_PID_STATE_PENDING_SAVE)
+  {
+    status_text = "SAVING TO FLASH";
+    status_color = UI_COLOR_PRIMARY;
+  }
+  else if (snapshot->pid_state == CONTROL_PID_STATE_PENDING_APPLY)
+  {
+    status_text = "APPLYING";
+    status_color = UI_COLOR_PRIMARY;
+  }
+  else if (snapshot->pid_state == CONTROL_PID_STATE_FLASH_ERROR)
+  {
+    status_text = "FLASH WRITE FAILED";
+    status_color = UI_COLOR_FAULT;
+  }
+  else if (snapshot->pid_state == CONTROL_PID_STATE_APPLY_ERROR)
+  {
+    status_text = "PID APPLY FAILED";
+    status_color = UI_COLOR_FAULT;
+  }
+  else if (ui.pid_draft_dirty)
+  {
+    status_text = "EDITED / NOT APPLIED";
+    status_color = UI_COLOR_WARN;
+  }
+  else if (snapshot->pid_state == CONTROL_PID_STATE_SAVED)
+  {
+    status_text = "FLASH SAVED";
+    status_color = UI_COLOR_RUN;
+  }
+  else if (snapshot->pid_state == CONTROL_PID_STATE_RAM_ONLY)
+  {
+    status_text = "RAM ONLY / NOT SAVED";
+    status_color = UI_COLOR_WARN;
+  }
+
+  if (ui.pid_status_label != NULL)
+  {
+    lv_label_set_text(ui.pid_status_label, status_text);
+    lv_obj_set_style_text_color(ui.pid_status_label, status_color, 0);
+  }
+  if (ui.pid_revision_label != NULL)
+  {
+    lv_label_set_text_fmt(ui.pid_revision_label,
+                          "ACTIVE REV %lu%s",
+                          (unsigned long)snapshot->pid_settings_revision,
+                          output_blocks_update ? "   OUTPUT LIVE" : "   STANDBY");
+  }
+
+  for (size_t i = 0U; i < UI_PID_FIELD_COUNT; ++i)
+  {
+    if (ui.pid_edit_button[i] != NULL)
+    {
+      if (request_blocks_edit)
+      {
+        lv_obj_add_state(ui.pid_edit_button[i], LV_STATE_DISABLED);
+      }
+      else
+      {
+        lv_obj_remove_state(ui.pid_edit_button[i], LV_STATE_DISABLED);
+      }
+    }
+  }
+
+  if (ui.pid_defaults_button != NULL)
+  {
+    if (request_blocks_edit)
+    {
+      lv_obj_add_state(ui.pid_defaults_button, LV_STATE_DISABLED);
+    }
+    else
+    {
+      lv_obj_remove_state(ui.pid_defaults_button, LV_STATE_DISABLED);
+    }
+  }
+
+  if (ui.pid_apply_button != NULL && ui.pid_save_button != NULL)
+  {
+    if (output_blocks_update || request_blocks_edit)
+    {
+      lv_obj_add_state(ui.pid_apply_button, LV_STATE_DISABLED);
+      lv_obj_add_state(ui.pid_save_button, LV_STATE_DISABLED);
+    }
+    else
+    {
+      lv_obj_remove_state(ui.pid_apply_button, LV_STATE_DISABLED);
+      lv_obj_remove_state(ui.pid_save_button, LV_STATE_DISABLED);
+    }
+  }
+}
+
+static void ui_pid_refresh_values(void)
+{
+  const float values[UI_PID_FIELD_COUNT] = {ui.pid_draft.kp, ui.pid_draft.ki, ui.pid_draft.kd};
+
+  for (size_t i = 0U; i < UI_PID_FIELD_COUNT; ++i)
+  {
+    const int32_t milli = (int32_t)((values[i] * 1000.0f) + 0.5f);
+
+    if (ui.pid_value[i] != NULL)
+    {
+      lv_label_set_text_fmt(ui.pid_value[i],
+                            "%ld.%03ld",
+                            (long)(milli / 1000),
+                            (long)(milli % 1000));
+    }
   }
 }
 
@@ -955,6 +1255,135 @@ static void ui_numpad_accepted(float value_kv, void *user_data)
   {
     ui.slider_touch_tick = 0U;
     lv_slider_set_value(ui.setpoint_slider, ui_kv_to_centikv(value_kv), LV_ANIM_ON);
+  }
+}
+
+static void ui_pid_edit_event(lv_event_t *event)
+{
+  static const char *const titles[UI_PID_FIELD_COUNT] = {"Edit Kp", "Edit Ki", "Edit Kd"};
+  static const float minimums[UI_PID_FIELD_COUNT] = {
+      PID_SETTINGS_KP_MIN,
+      PID_SETTINGS_KI_MIN,
+      PID_SETTINGS_KD_MIN,
+  };
+  static const float maximums[UI_PID_FIELD_COUNT] = {
+      PID_SETTINGS_KP_MAX,
+      PID_SETTINGS_KI_MAX,
+      PID_SETTINGS_KD_MAX,
+  };
+  const ui_pid_field_t field = (ui_pid_field_t)(intptr_t)lv_event_get_user_data(event);
+  float *value = ui_pid_draft_value(field);
+
+  if (value == NULL || ui_modal_active())
+  {
+    return;
+  }
+
+  {
+    const ui_numpad_config_t config = {
+        .title = titles[field],
+        .unit = "",
+        .initial_kv = *value,
+        .min_kv = minimums[field],
+        .max_kv = maximums[field],
+        .decimals = 3U,
+        .on_accept = ui_pid_value_accepted,
+        .user_data = (void *)(intptr_t)field,
+    };
+
+    (void)ui_numpad_open(&config);
+  }
+}
+
+static void ui_pid_value_accepted(float value, void *user_data)
+{
+  const ui_pid_field_t field = (ui_pid_field_t)(intptr_t)user_data;
+  float *draft_value = ui_pid_draft_value(field);
+
+  if (draft_value == NULL)
+  {
+    return;
+  }
+
+  *draft_value = value;
+  ui.pid_draft_dirty = true;
+  ui_pid_refresh_values();
+  if (ui.pid_status_label != NULL)
+  {
+    lv_label_set_text(ui.pid_status_label, "EDITED / NOT APPLIED");
+    lv_obj_set_style_text_color(ui.pid_status_label, UI_COLOR_WARN, 0);
+  }
+}
+
+static void ui_pid_defaults_event(lv_event_t *event)
+{
+  (void)event;
+  pid_settings_set_defaults(&ui.pid_draft);
+  ui.pid_draft_initialized = true;
+  ui.pid_draft_dirty = true;
+  ui_pid_refresh_values();
+}
+
+static void ui_pid_apply_event(lv_event_t *event)
+{
+  (void)event;
+  ui_pid_submit(false);
+}
+
+static void ui_pid_save_event(lv_event_t *event)
+{
+  (void)event;
+  ui_pid_submit(true);
+}
+
+static void ui_pid_submit(bool persist)
+{
+  const control_pid_request_result_t result = control_request_pid_settings(&ui.pid_draft, persist);
+
+  if (result == CONTROL_PID_REQUEST_ACCEPTED)
+  {
+    ui.pid_request_pending = true;
+    if (ui.pid_status_label != NULL)
+    {
+      lv_label_set_text(ui.pid_status_label, persist ? "SAVING TO FLASH" : "APPLYING");
+      lv_obj_set_style_text_color(ui.pid_status_label, UI_COLOR_PRIMARY, 0);
+    }
+    return;
+  }
+
+  if (result == CONTROL_PID_REQUEST_OUTPUT_ACTIVE)
+  {
+    const ui_confirm_config_t blocked = {
+        .title = "PID update blocked",
+        .message = "Turn the power output off before applying or saving controller gains.",
+        .confirm_text = "UNDERSTOOD",
+        .destructive = true,
+        .on_confirm = NULL,
+        .user_data = NULL,
+    };
+
+    (void)ui_confirm_open(&blocked);
+  }
+  else if (ui.pid_status_label != NULL)
+  {
+    lv_label_set_text(ui.pid_status_label,
+                      (result == CONTROL_PID_REQUEST_BUSY) ? "PID UPDATE BUSY" : "INVALID PID VALUES");
+    lv_obj_set_style_text_color(ui.pid_status_label, UI_COLOR_FAULT, 0);
+  }
+}
+
+static float *ui_pid_draft_value(ui_pid_field_t field)
+{
+  switch (field)
+  {
+    case UI_PID_FIELD_KP:
+      return &ui.pid_draft.kp;
+    case UI_PID_FIELD_KI:
+      return &ui.pid_draft.ki;
+    case UI_PID_FIELD_KD:
+      return &ui.pid_draft.kd;
+    default:
+      return NULL;
   }
 }
 

@@ -36,6 +36,8 @@ static void ui_numpad_backspace(void);
 static void ui_numpad_refresh(void);
 static bool ui_numpad_parse(float *value_out);
 static void ui_numpad_format_initial(void);
+static int32_t ui_numpad_scale(void);
+static void ui_numpad_format_value(char *buffer, size_t buffer_size, float value);
 
 bool ui_numpad_open(const ui_numpad_config_t *config)
 {
@@ -257,8 +259,11 @@ static void ui_numpad_refresh(void)
   float value = 0.0f;
   const bool valid = ui_numpad_parse(&value);
   const char *unit = (numpad.config.unit != NULL) ? numpad.config.unit : "";
-  const int32_t min_centi = (int32_t)((numpad.config.min_kv * 100.0f) + 0.5f);
-  const int32_t max_centi = (int32_t)((numpad.config.max_kv * 100.0f) + 0.5f);
+  char min_text[UI_NUMPAD_BUFFER_LEN] = {0};
+  char max_text[UI_NUMPAD_BUFFER_LEN] = {0};
+
+  ui_numpad_format_value(min_text, sizeof(min_text), numpad.config.min_kv);
+  ui_numpad_format_value(max_text, sizeof(max_text), numpad.config.max_kv);
 
   if (numpad.entry_label != NULL)
   {
@@ -272,11 +277,9 @@ static void ui_numpad_refresh(void)
   if (numpad.hint_label != NULL)
   {
     lv_label_set_text_fmt(numpad.hint_label,
-                          "Range %ld.%02ld - %ld.%02ld %s",
-                          (long)(min_centi / 100),
-                          (long)(min_centi % 100),
-                          (long)(max_centi / 100),
-                          (long)(max_centi % 100),
+                          "Range %s - %s %s",
+                          min_text,
+                          max_text,
                           unit);
   }
 
@@ -352,17 +355,49 @@ static bool ui_numpad_parse(float *value_out)
 
 static void ui_numpad_format_initial(void)
 {
-  const int32_t scaled = (int32_t)((numpad.config.initial_kv * 100.0f) + 0.5f);
+  ui_numpad_format_value(numpad.buffer, sizeof(numpad.buffer), numpad.config.initial_kv);
+}
 
-  if (scaled <= 0)
+static int32_t ui_numpad_scale(void)
+{
+  switch (numpad.config.decimals)
   {
-    numpad.buffer[0] = '\0';
+    case 0U:
+      return 1;
+    case 1U:
+      return 10;
+    case 2U:
+      return 100;
+    default:
+      return 1000;
+  }
+}
+
+static void ui_numpad_format_value(char *buffer, size_t buffer_size, float value)
+{
+  const int32_t scale = ui_numpad_scale();
+  const int32_t scaled = (int32_t)((value * (float)scale) + 0.5f);
+  const long integer = (long)(scaled / scale);
+  const long fraction = (long)(scaled % scale);
+
+  if (buffer == NULL || buffer_size == 0U)
+  {
     return;
   }
 
-  lv_snprintf(numpad.buffer,
-              sizeof(numpad.buffer),
-              "%ld.%02ld",
-              (long)(scaled / 100),
-              (long)(scaled % 100));
+  switch (numpad.config.decimals)
+  {
+    case 0U:
+      lv_snprintf(buffer, buffer_size, "%ld", integer);
+      break;
+    case 1U:
+      lv_snprintf(buffer, buffer_size, "%ld.%01ld", integer, fraction);
+      break;
+    case 2U:
+      lv_snprintf(buffer, buffer_size, "%ld.%02ld", integer, fraction);
+      break;
+    default:
+      lv_snprintf(buffer, buffer_size, "%ld.%03ld", integer, fraction);
+      break;
+  }
 }
