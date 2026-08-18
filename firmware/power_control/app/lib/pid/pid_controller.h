@@ -56,6 +56,7 @@ bool pid_controller_init(pid_controller_t *controller, const pid_controller_conf
 void pid_controller_reset(pid_controller_t *controller, float output, float measurement, float setpoint);
 float pid_controller_update(pid_controller_t *controller, float setpoint, float measurement, float dt_s);
 void pid_controller_track_output(pid_controller_t *controller, float applied_output);
+bool pid_controller_set_ki(pid_controller_t *controller, float ki);
 pid_controller_state_t pid_controller_get_state(const pid_controller_t *controller);
 
 #ifdef __cplusplus

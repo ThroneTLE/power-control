@@ -26,16 +26,19 @@
 #define CONTROL_ADC_RECOVERY_MS      500U
 #define CONTROL_ADC_RECOVERABLE_FAULTS (CONTROL_FAULT_ADC_INIT | CONTROL_FAULT_ADC_IO)
 
-#define CONTROL_PID_KP 0.5f
-#define CONTROL_PID_KI 0.2f
+#define CONTROL_PID_KP 0.0f
+#define CONTROL_PID_KI_FAST 1.0f
+#define CONTROL_PID_KI_SLOW 0.07f
 #define CONTROL_PID_KD 0.0f
-#define CONTROL_PID_INTEGRAL_LIMIT (CONTROL_DAC_MAX_VOLTS / CONTROL_PID_KI)
+#define CONTROL_PID_INTEGRAL_LIMIT (CONTROL_DAC_MAX_VOLTS / CONTROL_PID_KI_SLOW)
 #define CONTROL_PID_CORRECTION_MIN_VOLTS (-CONTROL_DAC_MAX_VOLTS)
 #define CONTROL_PID_CORRECTION_MAX_VOLTS CONTROL_DAC_MAX_VOLTS
-#define CONTROL_SETPOINT_RATE_LIMIT 10.0f
+#define CONTROL_SETPOINT_RATE_LIMIT 0.0f
 #define CONTROL_OUTPUT_RATE_LIMIT   50.0f
-#define CONTROL_PID_ERROR_DEADBAND_KV 0.001f
-#define CONTROL_PID_INTEGRAL_ACTIVE_BAND_KV 0.010f
+#define CONTROL_PID_ERROR_DEADBAND_KV 0.0001f
+#define CONTROL_PID_INTEGRAL_ACTIVE_BAND_KV 0.0f
+#define CONTROL_PID_FINE_ENTER_KV 0.001f
+#define CONTROL_PID_FINE_RELEASE_KV 0.002f
 #define CONTROL_FEEDBACK_FILTER_SLOW_ALPHA 0.03125f
 #define CONTROL_FEEDBACK_FILTER_FAST_ALPHA 0.25f
 #define CONTROL_VOLTAGE_FILTER_FAST_THRESHOLD_KV 0.010f
@@ -51,10 +54,10 @@ static bool control_task_read_feedback(ads1220_handle_t *ads1220,
                                        float *feedback_ma);
 static void control_task_set_power_enabled(bool enabled);
 static bool control_task_is_constant_current_mode(void);
-static float control_task_reference_to_feedforward_volts(float reference_kv);
 static uint16_t control_task_volts_to_raw(float volts);
 static float control_task_microvolts_to_feedback_kv(int32_t microvolts);
 static float control_task_microvolts_to_feedback_ma(int32_t microvolts);
+static float control_task_abs(float value);
 static float control_task_clamp(float value, float min_value, float max_value);
 
 void start_control_task(void *argument)
@@ -74,6 +77,7 @@ void control_task_entry(void *argument)
   float feedback_ma = 0.0f;
   float dac_volts = 0.0f;
   bool constant_current_mode = false;
+  bool fine_integral_mode = false;
   uint16_t dac_raw = 0U;
   bool loop_was_enabled = false;
   uint32_t last_adc_recovery_ms = 0U;
@@ -170,7 +174,9 @@ void control_task_entry(void *argument)
      * re-enabled, so leaving standby does not step the DAC with stale state. */
     if (loop_enabled && !loop_was_enabled)
     {
-      pid_controller_reset(&pid, 0.0f, feedback_kv, feedback_kv);
+      pid_controller_reset(&pid, 0.0f, feedback_kv, 0.0f);
+      fine_integral_mode = false;
+      (void)pid_controller_set_ki(&pid, CONTROL_PID_KI_FAST);
     }
     loop_was_enabled = loop_enabled;
 
@@ -185,15 +191,31 @@ void control_task_entry(void *argument)
                                      &feedback_kv,
                                      &feedback_ma))
       {
+        const float physical_error_kv = reference_kv - feedback_kv;
+        const float absolute_error_kv = control_task_abs(physical_error_kv);
+        float active_ki = CONTROL_PID_KI_FAST;
+
+        if (fine_integral_mode)
+        {
+          if (absolute_error_kv > CONTROL_PID_FINE_RELEASE_KV)
+          {
+            fine_integral_mode = false;
+          }
+        }
+        else if (absolute_error_kv <= CONTROL_PID_FINE_ENTER_KV)
+        {
+          fine_integral_mode = true;
+        }
+
+        active_ki = fine_integral_mode ? CONTROL_PID_KI_SLOW : CONTROL_PID_KI_FAST;
+        (void)pid_controller_set_ki(&pid, active_ki);
         const float correction_volts =
             pid_controller_update(&pid, reference_kv, feedback_kv, CONTROL_TASK_PERIOD_S);
-        const pid_controller_state_t pid_state = pid_controller_get_state(&pid);
-        const float feedforward_volts = control_task_reference_to_feedforward_volts(pid_state.active_setpoint);
-        const float requested_dac_volts = feedforward_volts + correction_volts;
+        const float requested_dac_volts = correction_volts;
         dac_volts = control_task_clamp(requested_dac_volts, CONTROL_DAC_MIN_VOLTS, CONTROL_DAC_MAX_VOLTS);
         if (dac_volts != requested_dac_volts)
         {
-          pid_controller_track_output(&pid, dac_volts - feedforward_volts);
+          pid_controller_track_output(&pid, dac_volts);
         }
         dac_raw = control_task_volts_to_raw(dac_volts);
 
@@ -223,6 +245,7 @@ void control_task_entry(void *argument)
     else
     {
       control_task_set_power_enabled(false);
+      fine_integral_mode = false;
       dac_volts = CONTROL_DAC_MIN_VOLTS;
       if (ad5693r.address_7bit != 0U)
       {
@@ -290,7 +313,7 @@ static bool control_task_init_pid(pid_controller_t *pid)
 {
   const pid_controller_config_t config = {
       .kp = CONTROL_PID_KP,
-      .ki = CONTROL_PID_KI,
+      .ki = CONTROL_PID_KI_FAST,
       .kd = CONTROL_PID_KD,
       .output_min = CONTROL_PID_CORRECTION_MIN_VOLTS,
       .output_max = CONTROL_PID_CORRECTION_MAX_VOLTS,
@@ -352,14 +375,6 @@ static bool control_task_is_constant_current_mode(void)
   return HAL_GPIO_ReadPin(CV_CC_STATUS_GPIO_Port, CV_CC_STATUS_Pin) == GPIO_PIN_RESET;
 }
 
-static float control_task_reference_to_feedforward_volts(float reference_kv)
-{
-  const float clamped_reference =
-      control_task_clamp(reference_kv, CONTROL_REFERENCE_MIN_KV, CONTROL_REFERENCE_MAX_KV);
-
-  return (clamped_reference / CONTROL_REFERENCE_MAX_KV) * CONTROL_DAC_MAX_VOLTS;
-}
-
 static uint16_t control_task_volts_to_raw(float volts)
 {
   const float clamped = control_task_clamp(volts, CONTROL_DAC_MIN_VOLTS, CONTROL_DAC_MAX_VOLTS);
@@ -380,6 +395,11 @@ static float control_task_microvolts_to_feedback_ma(int32_t microvolts)
   return control_task_clamp((volts / CONTROL_DAC_MAX_VOLTS) * CONTROL_ADC_MAX_MA,
                             0.0f,
                             CONTROL_ADC_MAX_MA);
+}
+
+static float control_task_abs(float value)
+{
+  return (value >= 0.0f) ? value : -value;
 }
 
 static float control_task_clamp(float value, float min_value, float max_value)

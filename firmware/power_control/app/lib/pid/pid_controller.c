@@ -108,6 +108,16 @@ float pid_controller_update(pid_controller_t *controller, float setpoint, float 
   unsaturated_output = controller->state.proportional + (controller->config.ki * controller->state.integral) +
                        controller->state.derivative;
   saturated_output = pid_clamp(unsaturated_output, controller->config.output_min, controller->config.output_max);
+  if (saturated_output != unsaturated_output && controller->config.ki != 0.0f)
+  {
+    controller->state.integral =
+        (saturated_output - controller->state.proportional - controller->state.derivative) / controller->config.ki;
+    controller->state.integral =
+        pid_clamp(controller->state.integral, controller->config.integral_min, controller->config.integral_max);
+    unsaturated_output = controller->state.proportional + (controller->config.ki * controller->state.integral) +
+                         controller->state.derivative;
+    saturated_output = pid_clamp(unsaturated_output, controller->config.output_min, controller->config.output_max);
+  }
   if (saturated_output != unsaturated_output || saturated_output <= controller->config.output_min ||
       saturated_output >= controller->config.output_max)
   {
@@ -149,6 +159,28 @@ void pid_controller_track_output(pid_controller_t *controller, float applied_out
     controller->state.integral =
         pid_clamp(controller->state.integral, controller->config.integral_min, controller->config.integral_max);
   }
+}
+
+bool pid_controller_set_ki(pid_controller_t *controller, float ki)
+{
+  float integral_output = 0.0f;
+
+  if (controller == NULL || !isfinite(ki) || ki <= 0.0f)
+  {
+    return false;
+  }
+
+  if (controller->config.ki == ki)
+  {
+    return true;
+  }
+
+  integral_output = controller->state.output - controller->state.proportional - controller->state.derivative;
+  controller->config.ki = ki;
+  controller->state.integral = integral_output / ki;
+  controller->state.integral =
+      pid_clamp(controller->state.integral, controller->config.integral_min, controller->config.integral_max);
+  return true;
 }
 
 pid_controller_state_t pid_controller_get_state(const pid_controller_t *controller)
