@@ -72,7 +72,12 @@ float pid_controller_update(pid_controller_t *controller, float setpoint, float 
     controller->state.error = 0.0f;
   }
   controller->state.proportional = controller->config.kp * controller->state.error;
-  controller->state.integral += controller->state.error * dt_s;
+  if (!setpoint_limited &&
+      (controller->config.integral_active_band <= 0.0f ||
+       fabsf(controller->state.error) <= controller->config.integral_active_band))
+  {
+    controller->state.integral += controller->state.error * dt_s;
+  }
   controller->state.integral =
       pid_clamp(controller->state.integral, controller->config.integral_min, controller->config.integral_max);
 
@@ -234,5 +239,6 @@ static bool pid_config_is_valid(const pid_controller_config_t *config)
 
   return config->setpoint_rate_limit >= 0.0f && config->output_rate_limit >= 0.0f &&
          config->derivative_filter_tau >= 0.0f && isfinite(config->error_deadband) &&
-         config->error_deadband >= 0.0f;
+         config->error_deadband >= 0.0f && isfinite(config->integral_active_band) &&
+         config->integral_active_band >= 0.0f;
 }

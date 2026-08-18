@@ -79,7 +79,11 @@ ads1220_status_t ads1220_read_millivolts(ads1220_handle_t *device, int32_t *mill
 ads1220_status_t ads1220_read_input_millivolts(ads1220_handle_t *device,
                                                ads1220_input_t input,
                                                int32_t *millivolts);
+ads1220_status_t ads1220_read_input_microvolts(ads1220_handle_t *device,
+                                               ads1220_input_t input,
+                                               int32_t *microvolts);
 int32_t ads1220_raw_to_millivolts(const ads1220_handle_t *device, int32_t raw);
+int32_t ads1220_raw_to_microvolts(const ads1220_handle_t *device, int32_t raw);
 
 #ifdef __cplusplus
 }

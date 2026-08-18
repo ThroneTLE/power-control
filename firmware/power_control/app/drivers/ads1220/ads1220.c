@@ -152,10 +152,33 @@ ads1220_status_t ads1220_read_input_millivolts(ads1220_handle_t *device,
                                                ads1220_input_t input,
                                                int32_t *millivolts)
 {
+  int32_t microvolts = 0;
+  ads1220_status_t status = ADS1220_STATUS_OK;
+
+  if (millivolts == NULL)
+  {
+    return ADS1220_STATUS_ERROR_ARGUMENT;
+  }
+
+  status = ads1220_read_input_microvolts(device, input, &microvolts);
+
+  if (status != ADS1220_STATUS_OK)
+  {
+    return status;
+  }
+
+  *millivolts = microvolts / 1000;
+  return ADS1220_STATUS_OK;
+}
+
+ads1220_status_t ads1220_read_input_microvolts(ads1220_handle_t *device,
+                                               ads1220_input_t input,
+                                               int32_t *microvolts)
+{
   int32_t raw = 0;
   ads1220_status_t status = ADS1220_STATUS_OK;
 
-  if (device == NULL || millivolts == NULL)
+  if (device == NULL || microvolts == NULL)
   {
     return ADS1220_STATUS_ERROR_ARGUMENT;
   }
@@ -180,7 +203,7 @@ ads1220_status_t ads1220_read_input_millivolts(ads1220_handle_t *device,
     return status;
   }
 
-  *millivolts = ads1220_raw_to_millivolts(device, raw);
+  *microvolts = ads1220_raw_to_microvolts(device, raw);
   return ADS1220_STATUS_OK;
 }
 
@@ -231,10 +254,16 @@ static ads1220_status_t ads1220_select_input(ads1220_handle_t *device, ads1220_i
 
 int32_t ads1220_raw_to_millivolts(const ads1220_handle_t *device, int32_t raw)
 {
+  return ads1220_raw_to_microvolts(device, raw) / 1000;
+}
+
+int32_t ads1220_raw_to_microvolts(const ads1220_handle_t *device, int32_t raw)
+{
   const uint16_t vref_mv = (device != NULL && device->vref_mv != 0U) ? device->vref_mv
                                                                       : ADS1220_DEFAULT_VREF_MV;
+  const float microvolts = ((float)raw / ADS1220_ADC_FULL_SCALE) * ((float)vref_mv * 1000.0f);
 
-  return (int32_t)(((float)raw * (float)vref_mv) / ADS1220_ADC_FULL_SCALE);
+  return (int32_t)(microvolts + ((microvolts >= 0.0f) ? 0.5f : -0.5f));
 }
 
 static ads1220_status_t ads1220_transfer(ads1220_handle_t *device,

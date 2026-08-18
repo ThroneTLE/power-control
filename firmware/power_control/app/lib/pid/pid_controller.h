@@ -29,6 +29,7 @@ typedef struct
   float output_rate_limit;
   float derivative_filter_tau;
   float error_deadband;
+  float integral_active_band;
 } pid_controller_config_t;
 
 typedef struct
