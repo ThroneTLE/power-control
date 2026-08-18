@@ -100,7 +100,7 @@ void MX_GPIO_Init(void)
   /*Configure GPIO pin : CV_CC_STATUS_Pin */
   GPIO_InitStruct.Pin = CV_CC_STATUS_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
   HAL_GPIO_Init(CV_CC_STATUS_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : CTP_SDA_Pin CTP_SCL_Pin */
