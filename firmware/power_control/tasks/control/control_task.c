@@ -34,6 +34,7 @@
 #define CONTROL_PID_CORRECTION_MAX_VOLTS CONTROL_DAC_MAX_VOLTS
 #define CONTROL_SETPOINT_RATE_LIMIT 5.0f
 #define CONTROL_OUTPUT_RATE_LIMIT   5.0f
+#define CONTROL_PID_ERROR_DEADBAND_KV 0.002f
 #define CONTROL_FEEDBACK_FILTER_ALPHA 0.0625f
 
 static bool control_task_init_dac(ad5693r_handle_t *ad5693r);
@@ -174,8 +175,13 @@ void control_task_entry(void *argument)
       {
         const float correction_volts = pid_controller_update(&pid, reference_kv, feedback_kv, CONTROL_TASK_PERIOD_S);
         const pid_controller_state_t pid_state = pid_controller_get_state(&pid);
-        dac_volts = control_task_reference_to_feedforward_volts(pid_state.active_setpoint) + correction_volts;
-        dac_volts = control_task_clamp(dac_volts, CONTROL_DAC_MIN_VOLTS, CONTROL_DAC_MAX_VOLTS);
+        const float feedforward_volts = control_task_reference_to_feedforward_volts(pid_state.active_setpoint);
+        const float requested_dac_volts = feedforward_volts + correction_volts;
+        dac_volts = control_task_clamp(requested_dac_volts, CONTROL_DAC_MIN_VOLTS, CONTROL_DAC_MAX_VOLTS);
+        if (dac_volts != requested_dac_volts)
+        {
+          pid_controller_track_output(&pid, dac_volts - feedforward_volts);
+        }
         dac_raw = control_task_volts_to_raw(dac_volts);
 
         if (ad5693r_write_dac(&ad5693r, dac_raw) != AD5693R_STATUS_OK)
@@ -280,6 +286,7 @@ static bool control_task_init_pid(pid_controller_t *pid)
       .setpoint_rate_limit = CONTROL_SETPOINT_RATE_LIMIT,
       .output_rate_limit = CONTROL_OUTPUT_RATE_LIMIT,
       .derivative_filter_tau = 0.0f,
+      .error_deadband = CONTROL_PID_ERROR_DEADBAND_KV,
   };
 
   if (!pid_controller_init(pid, &config))

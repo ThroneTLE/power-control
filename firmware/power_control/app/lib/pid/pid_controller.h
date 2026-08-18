@@ -28,6 +28,7 @@ typedef struct
   float setpoint_rate_limit;
   float output_rate_limit;
   float derivative_filter_tau;
+  float error_deadband;
 } pid_controller_config_t;
 
 typedef struct
@@ -53,6 +54,7 @@ typedef struct
 bool pid_controller_init(pid_controller_t *controller, const pid_controller_config_t *config);
 void pid_controller_reset(pid_controller_t *controller, float output, float measurement, float setpoint);
 float pid_controller_update(pid_controller_t *controller, float setpoint, float measurement, float dt_s);
+void pid_controller_track_output(pid_controller_t *controller, float applied_output);
 pid_controller_state_t pid_controller_get_state(const pid_controller_t *controller);
 
 #ifdef __cplusplus

@@ -67,6 +67,10 @@ float pid_controller_update(pid_controller_t *controller, float setpoint, float 
   }
 
   controller->state.error = controller->state.active_setpoint - measurement;
+  if (fabsf(controller->state.error) <= controller->config.error_deadband)
+  {
+    controller->state.error = 0.0f;
+  }
   controller->state.proportional = controller->config.kp * controller->state.error;
   controller->state.integral += controller->state.error * dt_s;
   controller->state.integral =
@@ -118,6 +122,28 @@ float pid_controller_update(pid_controller_t *controller, float setpoint, float 
   output = pid_clamp(output, controller->config.output_min, controller->config.output_max);
   controller->state.output = output;
   return output;
+}
+
+void pid_controller_track_output(pid_controller_t *controller, float applied_output)
+{
+  float tracked_output = 0.0f;
+
+  if (controller == NULL)
+  {
+    return;
+  }
+
+  tracked_output = pid_clamp(applied_output, controller->config.output_min, controller->config.output_max);
+  controller->state.output = tracked_output;
+  controller->state.flags |= PID_CONTROLLER_FLAG_OUTPUT_SATURATED;
+
+  if (controller->config.ki != 0.0f)
+  {
+    controller->state.integral =
+        (tracked_output - controller->state.proportional - controller->state.derivative) / controller->config.ki;
+    controller->state.integral =
+        pid_clamp(controller->state.integral, controller->config.integral_min, controller->config.integral_max);
+  }
 }
 
 pid_controller_state_t pid_controller_get_state(const pid_controller_t *controller)
@@ -207,5 +233,6 @@ static bool pid_config_is_valid(const pid_controller_config_t *config)
   }
 
   return config->setpoint_rate_limit >= 0.0f && config->output_rate_limit >= 0.0f &&
-         config->derivative_filter_tau >= 0.0f;
+         config->derivative_filter_tau >= 0.0f && isfinite(config->error_deadband) &&
+         config->error_deadband >= 0.0f;
 }
