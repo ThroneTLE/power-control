@@ -34,12 +34,14 @@
 #define CONTROL_PID_CORRECTION_MAX_VOLTS CONTROL_DAC_MAX_VOLTS
 #define CONTROL_SETPOINT_RATE_LIMIT 5.0f
 #define CONTROL_OUTPUT_RATE_LIMIT   5.0f
-#define CONTROL_FEEDBACK_FILTER_ALPHA 0.1f
+#define CONTROL_FEEDBACK_FILTER_ALPHA 0.0625f
 
 static bool control_task_init_dac(ad5693r_handle_t *ad5693r);
 static bool control_task_init_adc(ads1220_handle_t *ads1220);
 static bool control_task_init_pid(pid_controller_t *pid);
 static bool control_task_read_feedback(ads1220_handle_t *ads1220,
+                                       feedback_filter_t *voltage_filter,
+                                       feedback_filter_t *current_filter,
                                        float *feedback_kv,
                                        float *feedback_ma);
 static void control_task_set_power_enabled(bool enabled);
@@ -60,7 +62,8 @@ void control_task_entry(void *argument)
   ad5693r_handle_t ad5693r = {0};
   ads1220_handle_t ads1220 = {0};
   pid_controller_t pid = {0};
-  feedback_filter_t feedback_filter = {0};
+  feedback_filter_t voltage_filter = {0};
+  feedback_filter_t current_filter = {0};
   uint32_t fault_flags = CONTROL_FAULT_NONE;
   float feedback_kv = 0.0f;
   float feedback_ma = 0.0f;
@@ -85,7 +88,8 @@ void control_task_entry(void *argument)
   {
     fault_flags |= CONTROL_FAULT_PID;
   }
-  feedback_filter_init(&feedback_filter, CONTROL_FEEDBACK_FILTER_ALPHA, 0.0f);
+  feedback_filter_init(&voltage_filter, CONTROL_FEEDBACK_FILTER_ALPHA, 0.0f);
+  feedback_filter_init(&current_filter, CONTROL_FEEDBACK_FILTER_ALPHA, 0.0f);
 
   if (!control_task_init_dac(&ad5693r))
   {
@@ -127,14 +131,23 @@ void control_task_entry(void *argument)
       {
         fault_flags |= CONTROL_FAULT_ADC_INIT;
       }
-      else if (!control_task_read_feedback(&ads1220, &feedback_kv, &feedback_ma))
-      {
-        fault_flags |= CONTROL_FAULT_ADC_IO;
-        ads1220.initialized = false;
-      }
       else
       {
-        ++adc_recovery_count;
+        feedback_filter_reset(&voltage_filter, feedback_kv);
+        feedback_filter_reset(&current_filter, feedback_ma);
+        if (!control_task_read_feedback(&ads1220,
+                                        &voltage_filter,
+                                        &current_filter,
+                                        &feedback_kv,
+                                        &feedback_ma))
+        {
+          fault_flags |= CONTROL_FAULT_ADC_IO;
+          ads1220.initialized = false;
+        }
+        else
+        {
+          ++adc_recovery_count;
+        }
       }
     }
 
@@ -153,7 +166,11 @@ void control_task_entry(void *argument)
       const float reference_kv =
           control_task_clamp(control_get_reference_kv(), CONTROL_REFERENCE_MIN_KV, CONTROL_REFERENCE_MAX_KV);
 
-      if (control_task_read_feedback(&ads1220, &feedback_kv, &feedback_ma))
+      if (control_task_read_feedback(&ads1220,
+                                     &voltage_filter,
+                                     &current_filter,
+                                     &feedback_kv,
+                                     &feedback_ma))
       {
         const float correction_volts = pid_controller_update(&pid, reference_kv, feedback_kv, CONTROL_TASK_PERIOD_S);
         const pid_controller_state_t pid_state = pid_controller_get_state(&pid);
@@ -197,7 +214,11 @@ void control_task_entry(void *argument)
        * the same bounded recovery sequence used while running, but recovery
        * never restores loop_enabled or energises the output automatically. */
       if ((fault_flags & CONTROL_ADC_RECOVERABLE_FAULTS) == 0U && ads1220.initialized &&
-          !control_task_read_feedback(&ads1220, &feedback_kv, &feedback_ma))
+          !control_task_read_feedback(&ads1220,
+                                      &voltage_filter,
+                                      &current_filter,
+                                      &feedback_kv,
+                                      &feedback_ma))
       {
         fault_flags |= CONTROL_FAULT_ADC_IO;
         ++adc_error_count;
@@ -271,13 +292,18 @@ static bool control_task_init_pid(pid_controller_t *pid)
 }
 
 static bool control_task_read_feedback(ads1220_handle_t *ads1220,
+                                       feedback_filter_t *voltage_filter,
+                                       feedback_filter_t *current_filter,
                                        float *feedback_kv,
                                        float *feedback_ma)
 {
   int32_t voltage_mv = 0;
   int32_t current_mv = 0;
+  float raw_feedback_kv = 0.0f;
+  float raw_feedback_ma = 0.0f;
 
-  if (ads1220 == NULL || feedback_kv == NULL || feedback_ma == NULL)
+  if (ads1220 == NULL || voltage_filter == NULL || current_filter == NULL ||
+      feedback_kv == NULL || feedback_ma == NULL)
   {
     return false;
   }
@@ -288,8 +314,10 @@ static bool control_task_read_feedback(ads1220_handle_t *ads1220,
     return false;
   }
 
-  *feedback_kv = control_task_millivolts_to_feedback_kv(voltage_mv);
-  *feedback_ma = control_task_millivolts_to_feedback_ma(current_mv);
+  raw_feedback_kv = control_task_millivolts_to_feedback_kv(voltage_mv);
+  raw_feedback_ma = control_task_millivolts_to_feedback_ma(current_mv);
+  *feedback_kv = feedback_filter_update(voltage_filter, raw_feedback_kv);
+  *feedback_ma = feedback_filter_update(current_filter, raw_feedback_ma);
   return true;
 }
 
